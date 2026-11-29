@@ -1,0 +1,17 @@
+{
+  "_comment": "Copia questo file in ~/.mcp_zucchetti/ambienti.json (fuori dal progetto) e metti gli ambienti a cui hai accesso. url_hr = base dell'applicazione HR con / finale. cpazi = codice ambiente dati (default 001). Le credenziali vanno nel .env, mai qui.",
+  "default": "principale",
+  "ambienti": {
+    "principale": {
+      "descrizione": "Ambiente principale",
+      "db": "sqlserver",
+      "url_hr": "https://saas.hrzucchetti.it/<applicazione-hr>/"
+    },
+    "test": {
+      "descrizione": "Ambiente dati di test nello stesso impianto",
+      "db": "sqlserver",
+      "url_hr": "https://saas.hrzucchetti.it/<applicazione-hr>/",
+      "cpazi": "002"
+    }
+  }
+}

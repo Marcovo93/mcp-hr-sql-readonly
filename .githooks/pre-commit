@@ -1,0 +1,3 @@
+#!/bin/sh
+# Prima di ogni commit: test, compreso il controllo che nel progetto non ci siano ambienti o clienti dell'utente.
+npm test --silent >/dev/null 2>&1 || { echo "pre-commit: test falliti (o dati dell'utente nel progetto). Lancia npm test."; exit 1; }

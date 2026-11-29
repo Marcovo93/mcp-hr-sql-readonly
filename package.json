@@ -1,0 +1,25 @@
+{
+  "name": "mcp-zucchetti",
+  "version": "0.1.0",
+  "description": "Server MCP in sola lettura per interrogare via SQL gli ambienti Zucchetti Infinity HR (SaaS)",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "mcp-zucchetti": "src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "dotenv": "^16.4.5",
+    "playwright": "1.61.1",
+    "zod": "^4.5.1"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
