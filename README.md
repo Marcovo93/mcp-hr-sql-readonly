@@ -65,6 +65,34 @@ Claude Desktop / LM Studio (`mcpServers`):
 Variabili facoltative: `MCP_ZUCCHETTI_HOME` (cartella di registro, `.env` e sessioni), `MCP_ZUCCHETTI_CONFIG`
 (registro altrove), `MCP_ZUCCHETTI_ENV_FILE` (`.env` altrove), `MCP_ZUCCHETTI_MAX_RIGHE`.
 
+## Secondo server: Zucchetti HR API in sola lettura
+
+`src/server_api.js` (`mcp-zucchetti-api`) legge i dati attraverso le API REST ufficiali «ZUCCHETTI HR API»
+(specifica 26.03.00), con autenticazione OAuth2 client credentials. Solo GET: le scritture previste dalle API
+(timbrature, giustificativi, badge, eventi, turni, Open Data Store) non sono esposte.
+
+| Strumento | Cosa fa |
+|---|---|
+| `elenco_ambienti` | Ambienti del registro locale |
+| `elenco_endpoint` | I 13 endpoint in lettura, con parametri, obbligatori e valori ammessi |
+| `api_get` | Chiama un endpoint del catalogo; endpoint e parametri fuori catalogo vengono rifiutati prima di partire |
+
+Prerequisiti sull'ambiente: modulo «ZUCCHETTI HR API» in licenza, portale HR 23.00.00 o successivo, utenza di
+servizio con secret generato («HR Autenticazione - Zucchetti HR API»). Le credenziali vanno nel `.env`:
+`ZUCCHETTI_API_ID_<NOME>` e `ZUCCHETTI_API_SECRET_<NOME>`. L'indirizzo delle API è `url_hr` + `api`, oppure
+`url_api` nel registro se è diverso.
+
+```json
+{
+  "mcpServers": {
+    "zucchetti-api": { "command": "node", "args": ["/percorso/mcp_zucchetti/src/server_api.js"] }
+  }
+}
+```
+
+Allineamento alla specifica: `MCP_ZUCCHETTI_API_SPEC=/percorso/specifica.json npm test` confronta il catalogo
+con il file OpenAPI pubblicato da Zucchetti (senza la variabile il test viene saltato).
+
 ## Test
 
 ```bash
@@ -75,4 +103,5 @@ npm test
 
 - Il risultato arriva dalla tabella HTML del servlet: i valori sono testo (`3.0` per un intero 3).
 - Su un tenant PostgreSQL la sintassi è PostgreSQL (`LIMIT`, non `TOP`).
-- Nessuno strumento di scrittura: è voluto.
+- Nessuno strumento di scrittura, in nessuno dei due server: è voluto.
+- Server API: provato solo con risposte simulate; la prova dal vivo richiede un ambiente con il modulo in licenza.

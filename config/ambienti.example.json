@@ -1,5 +1,5 @@
 {
-  "_comment": "Copia questo file in ~/.mcp_zucchetti/ambienti.json (fuori dal progetto) e metti gli ambienti a cui hai accesso. url_hr = base dell'applicazione HR con / finale. cpazi = codice ambiente dati (default 001). Le credenziali vanno nel .env, mai qui.",
+  "_comment": "Copia questo file in ~/.mcp_zucchetti/ambienti.json (fuori dal progetto) e metti gli ambienti a cui hai accesso. url_hr = base dell'applicazione HR con / finale. cpazi = codice ambiente dati (default 001). Le credenziali vanno nel .env, mai qui. url_api (facoltativo) = base delle Zucchetti HR API, se diversa da url_hr + \"api\".",
   "default": "principale",
   "ambienti": {
     "principale": {
