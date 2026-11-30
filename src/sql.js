@@ -19,12 +19,12 @@ const decodifica = s => s.replace(/&(#39|apos|quot|lt|gt|nbsp|amp);/g, e => ENTI
 /** Suggerimento per gli errori più comuni di chi non conosce lo schema (nomi inventati, codici senza apici). */
 function suggerimento(msg) {
   if (/Invalid object name/i.test(msg)) {
-    return ' SUGGERIMENTO: la tabella non esiste, non inventare i nomi. Cercala con '
-      + "SELECT TOP 50 TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE '%parola%' ORDER BY TABLE_NAME.";
+    return ' SUGGERIMENTO: la tabella non esiste, non inventare i nomi. Usa lo strumento "cerca_tabelle" con una '
+      + "parola del nome (oppure SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE '%parola%').";
   }
   if (/Invalid column name/i.test(msg)) {
-    return ' SUGGERIMENTO: la colonna non esiste. Leggi le colonne con '
-      + "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'nome_tabella'.";
+    return ' SUGGERIMENTO: la colonna non esiste. Leggi le colonne con lo strumento "descrivi_tabella" '
+      + "(oppure SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'nome_tabella').";
   }
   if (/Conversion failed|converting the varchar/i.test(msg)) {
     return " SUGGERIMENTO: i codici (IDCOMPANY, IDEMPLOY...) sono testo: scrivili tra apici con tutti gli zeri, es. IDCOMPANY = '000123'.";
