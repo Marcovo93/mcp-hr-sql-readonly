@@ -65,6 +65,61 @@ repository: `~/.mcp_hr_sql_readonly/query_template.json` (o `MCP_HR_SQL_TEMPLATE
 - **Niente dati dell'utente nel progetto.** Registro degli ambienti, credenziali e sessioni stanno in
   `~/.mcp_hr_sql_readonly/` (cartella 700, file 600), fuori dal repository: nel progetto ci sono solo esempi.
 
+## Struttura del progetto
+
+```text
+mcp-hr-sql-readonly/
+├── README.md                     istruzioni: cosa fa, installazione, sicurezza, query template, contatti
+├── LICENSE                       PolyForm Internal Use: uso interno libero, niente rivendita
+├── package.json                  nome, versione, librerie, comandi (start, test)
+├── package-lock.json             versioni esatte delle librerie
+├── .env.example                  modello del file credenziali, da copiare nella cartella dell'utente
+├── .gitignore                    impedisce di committare .env e node_modules
+├── .githooks/
+│   └── pre-commit                prima di ogni commit lancia le prove, compreso il controllo anti-dati
+│
+├── src/                          il motore
+│   ├── server.js                 server MCP principale: dà al modello gli strumenti
+│   │                             (query, cerca_tabelle, descrivi_tabella, stato_sessione
+│   │                             + uno strumento per ogni query template)
+│   ├── guard.js                  il controllo di sicurezza: passa solo una SELECT,
+│   │                             rifiuta scritture, DDL, EXEC, funzioni pericolose
+│   ├── sql.js                    manda la SELECT a «Esecuzione SQL» e legge la risposta;
+│   │                             ripete il controllo del guard su ogni query
+│   ├── sessione.js               login automatico (browser headless) e sessione salvata
+│   ├── ambienti.js               legge registro ambienti e credenziali dalla cartella dell'utente;
+│   │                             solo https, nomi ambiente validati
+│   ├── schema.js                 ricerca di tabelle e colonne, risultati compattati per i modelli
+│   ├── query_template.js         carica e controlla i query template e compone la SELECT
+│   │                             con i valori dati dal modello
+│   ├── server_api.js             secondo server (in sviluppo): HR API REST, solo GET
+│   └── api/
+│       ├── catalogo.js           i 13 endpoint in lettura ammessi, con i parametri
+│       ├── parametri.js          rifiuta endpoint e parametri fuori catalogo
+│       └── client.js             token OAuth2 e chiamate GET
+│
+├── config/                       esempi da copiare
+│   ├── ambienti.example.json     modello del registro ambienti (URL finti)
+│   └── query_template.example.json   un esempio di query template con tabelle inventate
+│
+└── test/                         le prove
+    ├── guard, sql, schema, query_template   sicurezza, lettura risultati, ricerche, template
+    ├── api_*, ambienti_env       server API (risposte simulate) e configurazione
+    └── niente_dati_utente        blocca i commit con ambienti, clienti o parole vietate dell'utente
+```
+
+Fuori dal progetto, nella cartella dell'utente (mai nel repository):
+
+```text
+~/.mcp_hr_sql_readonly/
+├── .env                          credenziali degli ambienti
+├── ambienti.json                 registro degli ambienti: URL e codice dati
+├── query_template.json           i query template dell'utente
+├── sessioni/                     sessioni di login salvate
+├── parole_vietate.txt            (facoltativo) parole che il controllo anti-dati deve bloccare
+└── eccezioni_ammesse.txt         (facoltativo) testi esatti pubblicabili anche se contengono una parola vietata
+```
+
 ## Installazione
 
 Serve Node.js 20 o successivo.
