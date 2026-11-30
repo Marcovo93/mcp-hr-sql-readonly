@@ -1,6 +1,6 @@
 // Registro degli ambienti (tenant) Zucchetti: un file JSON dell'utente, FUORI dal progetto,
 // così nel repository non finisce mai un ambiente o un cliente reale.
-// Percorso: MCP_ZUCCHETTI_CONFIG, altrimenti <cartella utente>/ambienti.json (default ~/.mcp_zucchetti).
+// Percorso: MCP_HR_SQL_CONFIG, altrimenti <cartella utente>/ambienti.json (default ~/.mcp_hr_sql_readonly).
 // Credenziali NON nel registro: nel .env della stessa cartella come ZUCCHETTI_USER_<NOME> / ZUCCHETTI_PASS_<NOME>
 // (e ZUCCHETTI_DITTA_<NOME> per il codice ditta del login), <NOME> = nome ambiente in maiuscolo.
 import fs from 'node:fs';
@@ -9,12 +9,12 @@ import path from 'node:path';
 
 /** Cartella dei dati dell'utente: registro, .env e sessioni. */
 export function cartellaUtente() {
-  return process.env.MCP_ZUCCHETTI_HOME || path.join(os.homedir(), '.mcp_zucchetti');
+  return process.env.MCP_HR_SQL_HOME || path.join(os.homedir(), '.mcp_hr_sql_readonly');
 }
 
-/** File .env delle credenziali: MCP_ZUCCHETTI_ENV_FILE, altrimenti <cartella utente>/.env. */
+/** File .env delle credenziali: MCP_HR_SQL_ENV_FILE, altrimenti <cartella utente>/.env. */
 export function percorsoEnv() {
-  return process.env.MCP_ZUCCHETTI_ENV_FILE || path.join(cartellaUtente(), '.env');
+  return process.env.MCP_HR_SQL_ENV_FILE || path.join(cartellaUtente(), '.env');
 }
 
 /** Da aggiungere agli errori di credenziali: quale file si cerca e, se manca, come crearlo. */
@@ -26,7 +26,7 @@ export function aiutoEnv() {
 }
 
 export function percorsoRegistro() {
-  return process.env.MCP_ZUCCHETTI_CONFIG || path.join(cartellaUtente(), 'ambienti.json');
+  return process.env.MCP_HR_SQL_CONFIG || path.join(cartellaUtente(), 'ambienti.json');
 }
 
 export function leggiRegistro(file = percorsoRegistro()) {

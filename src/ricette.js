@@ -1,4 +1,4 @@
-// Ricette: strumenti già pronti, definiti dall'utente in un file FUORI dal progetto (default ~/.mcp_zucchetti/strumenti.json).
+// Ricette: strumenti già pronti, definiti dall'utente in un file FUORI dal progetto (default ~/.mcp_hr_sql_readonly/strumenti.json).
 // Ogni ricetta è una SELECT con dei segnaposto {parametro}: il modello sceglie lo strumento e mette solo i valori,
 // che qui vengono controllati per tipo e scritti tra apici. Il motore è generico; le query (cioè la conoscenza
 // di quale tabella risponde a quale domanda) stanno nel file dell'utente.
@@ -44,7 +44,7 @@ export const TIPI = {
 const letterale = s => `'${s.replace(/'/g, "''")}'`;
 
 export function percorsoRicette() {
-  return process.env.MCP_ZUCCHETTI_RICETTE || path.join(cartellaUtente(), 'strumenti.json');
+  return process.env.MCP_HR_SQL_RICETTE || path.join(cartellaUtente(), 'strumenti.json');
 }
 
 /** Controlla le ricette al caricamento: un file sbagliato si scopre subito, non alla prima domanda del modello. */

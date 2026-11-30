@@ -1,5 +1,5 @@
 // Sessione web Zucchetti per ambiente: cookie salvati su disco FUORI dal repo
-// (<cartella utente>/sessioni, default ~/.mcp_zucchetti/sessioni), un file per ambiente, permessi 600.
+// (<cartella utente>/sessioni, default ~/.mcp_hr_sql_readonly/sessioni), un file per ambiente, permessi 600.
 // Il login passa dal browser (Playwright, headless) perché la pagina abilita i campi via JavaScript;
 // le query invece viaggiano con fetch e i cookie salvati.
 import fs from 'node:fs';

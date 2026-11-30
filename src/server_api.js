@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Server MCP «mcp-zucchetti-api»: legge i dati HR dalle Zucchetti HR API, in SOLA LETTURA (solo GET).
+// Server MCP «mcp-hr-api-readonly»: legge i dati HR dalle Zucchetti HR API, in SOLA LETTURA (solo GET).
 // stdout è riservato al protocollo MCP: ogni messaggio diagnostico va su stderr.
 import fs from 'node:fs';
 import dotenv from 'dotenv';
@@ -12,13 +12,13 @@ import { validaRichiesta } from './api/parametri.js';
 import { apiGet, credenzialiApi } from './api/client.js';
 
 dotenv.config({ path: percorsoEnv(), quiet: true });
-if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-zucchetti-api] ${aiutoEnv()}`);
+if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-hr-api-readonly] ${aiutoEnv()}`);
 
-const MAX_ELEMENTI = Number(process.env.MCP_ZUCCHETTI_MAX_RIGHE) || 500;
+const MAX_ELEMENTI = Number(process.env.MCP_HR_SQL_MAX_RIGHE) || 500;
 const testo = obj => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2) }] });
 const errore = err => ({ content: [{ type: 'text', text: `Errore: ${err.message}` }], isError: true });
 
-const server = new McpServer({ name: 'mcp-zucchetti-api', version: '0.1.0-sperimentale' });
+const server = new McpServer({ name: 'mcp-hr-api-readonly', version: '0.1.0-sperimentale' });
 
 server.registerTool('elenco_ambienti', {
   title: 'Ambienti Zucchetti configurati',
@@ -62,4 +62,4 @@ server.registerTool('api_get', {
 });
 
 await server.connect(new StdioServerTransport());
-console.error('[mcp-zucchetti-api] pronto (stdio, sola lettura, SPERIMENTALE: mai provato contro un ambiente reale)');
+console.error('[mcp-hr-api-readonly] pronto (stdio, sola lettura, SPERIMENTALE: mai provato contro un ambiente reale)');

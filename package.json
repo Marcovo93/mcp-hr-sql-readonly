@@ -1,12 +1,12 @@
 {
-  "name": "mcp-zucchetti",
+  "name": "mcp-hr-sql-readonly",
   "version": "0.1.0",
   "description": "Server MCP in sola lettura per interrogare via SQL gli ambienti Zucchetti Infinity HR (SaaS)",
   "type": "module",
   "main": "src/server.js",
   "bin": {
-    "mcp-zucchetti": "src/server.js",
-    "mcp-zucchetti-api": "src/server_api.js"
+    "mcp-hr-sql-readonly": "src/server.js",
+    "mcp-hr-api-readonly": "src/server_api.js"
   },
   "scripts": {
     "start": "node src/server.js",

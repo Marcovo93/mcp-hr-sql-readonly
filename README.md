@@ -1,4 +1,4 @@
-# mcp-zucchetti
+# mcp-hr-sql-readonly
 
 Server [MCP](https://modelcontextprotocol.io) per interrogare via SQL, **in sola lettura**, gli ambienti
 Zucchetti Infinity HR in SaaS. Funziona con qualunque client MCP (Claude Code, Claude Desktop, LM Studio…).
@@ -18,7 +18,7 @@ funzione che l'applicazione già espone a quell'utente.
 | Tool | Cosa fa |
 |---|---|
 | `elenco_ambienti` | elenca gli ambienti del registro locale |
-| `query` | esegue **una** SELECT e restituisce colonne e righe in JSON compatto (righe come array, spazi finali e colonne sempre vuote tolti; tetti `MCP_ZUCCHETTI_MAX_RIGHE` e `MCP_ZUCCHETTI_MAX_CARATTERI`) |
+| `query` | esegue **una** SELECT e restituisce colonne e righe in JSON compatto (righe come array, spazi finali e colonne sempre vuote tolti; tetti `MCP_HR_SQL_MAX_RIGHE` e `MCP_HR_SQL_MAX_CARATTERI`) |
 | `cerca_tabelle` | trova tabelle per parole nel nome della tabella o delle sue colonne, senza le tabelle di altri ambienti dati |
 | `descrivi_tabella` | colonne di una tabella (tipo, lunghezza, obbligatorietà) e, con un'azienda, qualche riga di esempio |
 | `stato_sessione` | dice se la sessione salvata è ancora valida |
@@ -31,7 +31,7 @@ identica ripetuta viene segnalata nella risposta. Sono aiuti pensati per i model
 
 Un modello piccolo sa riempire 2-3 campi ma non sa scegliere la tabella giusta tra migliaia. Le ricette sono SELECT già
 scritte con segnaposto: il modello sceglie lo strumento e mette solo i valori. Stanno in un file dell'utente, fuori dal
-repository: `~/.mcp_zucchetti/strumenti.json` (o `MCP_ZUCCHETTI_RICETTE`); esempio in `config/strumenti.example.json`.
+repository: `~/.mcp_hr_sql_readonly/strumenti.json` (o `MCP_HR_SQL_RICETTE`); esempio in `config/strumenti.example.json`.
 
 - Segnaposto `{nome}`, senza apici: li mette il server. `{nome:inizio}` aggiunge `%` per le ricerche per iniziale.
 - Tipi: `azienda` (6 cifre, mai corretta), `dipendente` (fino a 7 cifre, completata con zeri), `codice`, `testo`,
@@ -42,8 +42,8 @@ repository: `~/.mcp_zucchetti/strumenti.json` (o `MCP_ZUCCHETTI_RICETTE`); esemp
 ## Banco di prova
 
 `npm run banco` fa domande fisse a un modello con API compatibile OpenAI (LM Studio, Ollama...) che usa questo server, e
-conta risposte corrette, passi, errori e tempi. Domande e risposte attese in `~/.mcp_zucchetti/banco.json` (esempio in
-`config/banco.example.json`), risultati in `~/.mcp_zucchetti/banco_risultati/`. Opzioni: `--modello=`, `--solo=id1,id2`,
+conta risposte corrette, passi, errori e tempi. Domande e risposte attese in `~/.mcp_hr_sql_readonly/banco.json` (esempio in
+`config/banco.example.json`), risultati in `~/.mcp_hr_sql_readonly/banco_risultati/`. Opzioni: `--modello=`, `--solo=id1,id2`,
 `--file=`.
 
 ## Sicurezza
@@ -58,20 +58,20 @@ conta risposte corrette, passi, errori e tempi. Domande e risposte attese in `~/
 - **Ambienti dati** (`cpazi`, es. `002`): i nomi tabella si scrivono con il codice dell'ambiente
   (`hrdd_002employee00`). Una tabella con un altro codice fuori dagli apici ferma la query: non si traduce.
 - **Niente dati dell'utente nel progetto.** Registro degli ambienti, credenziali e sessioni stanno in
-  `~/.mcp_zucchetti/` (cartella 700, file 600), fuori dal repository: nel progetto ci sono solo esempi.
+  `~/.mcp_hr_sql_readonly/` (cartella 700, file 600), fuori dal repository: nel progetto ci sono solo esempi.
 
 ## Installazione
 
 ```bash
 npm install
 npx playwright install chromium     # solo se il browser di Playwright non è già installato
-mkdir -m 700 -p ~/.mcp_zucchetti
-cp config/ambienti.example.json ~/.mcp_zucchetti/ambienti.json
-cp .env.example ~/.mcp_zucchetti/.env
-chmod 600 ~/.mcp_zucchetti/ambienti.json ~/.mcp_zucchetti/.env
+mkdir -m 700 -p ~/.mcp_hr_sql_readonly
+cp config/ambienti.example.json ~/.mcp_hr_sql_readonly/ambienti.json
+cp .env.example ~/.mcp_hr_sql_readonly/.env
+chmod 600 ~/.mcp_hr_sql_readonly/ambienti.json ~/.mcp_hr_sql_readonly/.env
 ```
 
-Compila `~/.mcp_zucchetti/ambienti.json` (nome, `url_hr` con `/` finale, `cpazi` se diverso da `001`) e nel `.env`
+Compila `~/.mcp_hr_sql_readonly/ambienti.json` (nome, `url_hr` con `/` finale, `cpazi` se diverso da `001`) e nel `.env`
 `ZUCCHETTI_USER_<NOME>` / `ZUCCHETTI_PASS_<NOME>`, con `<NOME>` = nome dell'ambiente in maiuscolo.
 `ZUCCHETTI_USER` / `ZUCCHETTI_PASS` senza suffisso valgono per gli ambienti senza credenziali proprie.
 
@@ -86,7 +86,7 @@ Il login lo fa il server da solo, in un browser headless, la prima volta e quand
 Claude Code:
 
 ```bash
-claude mcp add zucchetti -- node /percorso/mcp_zucchetti/src/server.js
+claude mcp add hr-sql -- node /percorso/mcp-hr-sql-readonly/src/server.js
 ```
 
 Claude Desktop / LM Studio (`mcpServers`):
@@ -94,16 +94,16 @@ Claude Desktop / LM Studio (`mcpServers`):
 ```json
 {
   "mcpServers": {
-    "zucchetti": {
+    "hr-sql": {
       "command": "node",
-      "args": ["/percorso/mcp_zucchetti/src/server.js"]
+      "args": ["/percorso/mcp-hr-sql-readonly/src/server.js"]
     }
   }
 }
 ```
 
-Variabili facoltative: `MCP_ZUCCHETTI_HOME` (cartella di registro, `.env` e sessioni), `MCP_ZUCCHETTI_CONFIG`
-(registro altrove), `MCP_ZUCCHETTI_ENV_FILE` (`.env` altrove), `MCP_ZUCCHETTI_MAX_RIGHE`.
+Variabili facoltative: `MCP_HR_SQL_HOME` (cartella di registro, `.env` e sessioni), `MCP_HR_SQL_CONFIG`
+(registro altrove), `MCP_HR_SQL_ENV_FILE` (`.env` altrove), `MCP_HR_SQL_MAX_RIGHE`.
 
 ## Secondo server: Zucchetti HR API in sola lettura (SPERIMENTALE)
 
@@ -111,7 +111,7 @@ Variabili facoltative: `MCP_ZUCCHETTI_HOME` (cartella di registro, `.env` e sess
 > ambiente reale (serve il modulo «ZUCCHETTI HR API» in licenza e un'utenza di servizio). Formato del token e delle
 > risposte da verificare alla prima prova dal vivo.
 
-`src/server_api.js` (`mcp-zucchetti-api`) legge i dati attraverso le API REST ufficiali «ZUCCHETTI HR API»
+`src/server_api.js` (`mcp-hr-api-readonly`) legge i dati attraverso le API REST ufficiali «ZUCCHETTI HR API»
 (specifica 26.03.00), con autenticazione OAuth2 client credentials. Solo GET: le scritture previste dalle API
 (timbrature, giustificativi, badge, eventi, turni, Open Data Store) non sono esposte.
 
@@ -129,12 +129,12 @@ servizio con secret generato («HR Autenticazione - Zucchetti HR API»). Le cred
 ```json
 {
   "mcpServers": {
-    "zucchetti-api": { "command": "node", "args": ["/percorso/mcp_zucchetti/src/server_api.js"] }
+    "hr-api": { "command": "node", "args": ["/percorso/mcp-hr-sql-readonly/src/server_api.js"] }
   }
 }
 ```
 
-Allineamento alla specifica: `MCP_ZUCCHETTI_API_SPEC=/percorso/specifica.json npm test` confronta il catalogo
+Allineamento alla specifica: `MCP_HR_SQL_API_SPEC=/percorso/specifica.json npm test` confronta il catalogo
 con il file OpenAPI pubblicato da Zucchetti (senza la variabile il test viene saltato).
 
 ## Test

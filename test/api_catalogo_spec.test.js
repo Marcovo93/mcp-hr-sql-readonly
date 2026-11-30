@@ -1,14 +1,14 @@
-// Confronta il catalogo con la specifica OpenAPI ufficiale, se MCP_ZUCCHETTI_API_SPEC punta al file scaricato.
+// Confronta il catalogo con la specifica OpenAPI ufficiale, se MCP_HR_SQL_API_SPEC punta al file scaricato.
 // La specifica è di Zucchetti e non sta nel progetto: senza variabile il test viene saltato.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CATALOGO, VERSIONE_SPEC } from '../src/api/catalogo.js';
 
-const SPEC = process.env.MCP_ZUCCHETTI_API_SPEC;
+const SPEC = process.env.MCP_HR_SQL_API_SPEC;
 
 test('catalogo allineato alla specifica OpenAPI', t => {
-  if (!SPEC || !fs.existsSync(SPEC)) { t.skip('MCP_ZUCCHETTI_API_SPEC non impostata'); return; }
+  if (!SPEC || !fs.existsSync(SPEC)) { t.skip('MCP_HR_SQL_API_SPEC non impostata'); return; }
   const d = JSON.parse(fs.readFileSync(SPEC, 'utf8'));
   assert.equal(d.info.version, VERSIONE_SPEC, 'versione della specifica cambiata: rivedere il catalogo');
   const par = x => (x.$ref ? d.components.parameters[x.$ref.split('/').pop()] : x);

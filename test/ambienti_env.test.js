@@ -8,17 +8,17 @@ import { percorsoEnv, aiutoEnv, credenziali } from '../src/ambienti.js';
 
 const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'mcpz-'));
 
-test('percorso del .env: cartella utente, oppure MCP_ZUCCHETTI_ENV_FILE', () => {
-  process.env.MCP_ZUCCHETTI_HOME = cartella;
-  delete process.env.MCP_ZUCCHETTI_ENV_FILE;
+test('percorso del .env: cartella utente, oppure MCP_HR_SQL_ENV_FILE', () => {
+  process.env.MCP_HR_SQL_HOME = cartella;
+  delete process.env.MCP_HR_SQL_ENV_FILE;
   assert.equal(percorsoEnv(), path.join(cartella, '.env'));
-  process.env.MCP_ZUCCHETTI_ENV_FILE = path.join(cartella, 'altro.env');
+  process.env.MCP_HR_SQL_ENV_FILE = path.join(cartella, 'altro.env');
   assert.equal(percorsoEnv(), path.join(cartella, 'altro.env'));
-  delete process.env.MCP_ZUCCHETTI_ENV_FILE;
+  delete process.env.MCP_HR_SQL_ENV_FILE;
 });
 
 test('.env assente: il messaggio dice il percorso e il comando per crearlo', () => {
-  process.env.MCP_ZUCCHETTI_HOME = cartella;
+  process.env.MCP_HR_SQL_HOME = cartella;
   delete process.env.ZUCCHETTI_USER_PROVA; delete process.env.ZUCCHETTI_USER;
   assert.match(aiutoEnv(), /non esiste/);
   assert.match(aiutoEnv(), /cp \.env\.example/);
@@ -26,7 +26,7 @@ test('.env assente: il messaggio dice il percorso e il comando per crearlo', () 
 });
 
 test('.env presente ma vuoto: il messaggio dice quale file è stato letto', () => {
-  process.env.MCP_ZUCCHETTI_HOME = cartella;
+  process.env.MCP_HR_SQL_HOME = cartella;
   fs.writeFileSync(path.join(cartella, '.env'), '');
   assert.match(aiutoEnv(), /File letto/);
   fs.rmSync(path.join(cartella, '.env'));

@@ -1,5 +1,5 @@
 {
-  "_nota": "Copia in ~/.mcp_zucchetti/strumenti.json e scrivi le TUE ricette: tabelle e colonne qui sotto sono inventate.",
+  "_nota": "Copia in ~/.mcp_hr_sql_readonly/strumenti.json e scrivi le TUE ricette: tabelle e colonne qui sotto sono inventate.",
   "strumenti": [
     {
       "nome": "nome_azienda",

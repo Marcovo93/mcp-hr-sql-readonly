@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Server MCP «mcp-zucchetti»: interroga via SQL, in SOLA LETTURA, gli ambienti Zucchetti Infinity HR.
+// Server MCP «mcp-hr-sql-readonly»: interroga via SQL, in SOLA LETTURA, gli ambienti Zucchetti Infinity HR.
 // stdout è riservato al protocollo MCP: ogni messaggio diagnostico va su stderr.
 import fs from 'node:fs';
 import dotenv from 'dotenv';
@@ -26,17 +26,17 @@ function ripetizione(strumento, args, out) {
 }
 
 dotenv.config({ path: percorsoEnv(), quiet: true });
-if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-zucchetti] ${aiutoEnv()}`);
+if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-hr-sql-readonly] ${aiutoEnv()}`);
 
-const MAX_RIGHE = Number(process.env.MCP_ZUCCHETTI_MAX_RIGHE) || 500;
+const MAX_RIGHE = Number(process.env.MCP_HR_SQL_MAX_RIGHE) || 500;
 // Tetto ai caratteri delle righe restituite: un modello locale ha un contesto piccolo.
-const MAX_CARATTERI = Number(process.env.MCP_ZUCCHETTI_MAX_CARATTERI) || 20000;
+const MAX_CARATTERI = Number(process.env.MCP_HR_SQL_MAX_CARATTERI) || 20000;
 
 // JSON senza rientri: a parità di contenuto costa molti meno token.
 const testo = obj => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj) }] });
 const errore = err => ({ content: [{ type: 'text', text: `Errore: ${err.message}` }], isError: true });
 
-const server = new McpServer({ name: 'mcp-zucchetti', version: '0.1.0' });
+const server = new McpServer({ name: 'mcp-hr-sql-readonly', version: '0.1.0' });
 
 server.registerTool(
   'elenco_ambienti',
@@ -183,12 +183,12 @@ server.registerTool(
   },
 );
 
-// Ricette dell'utente (~/.mcp_zucchetti/strumenti.json): uno strumento per ricetta, il modello mette solo i valori.
+// Ricette dell'utente (~/.mcp_hr_sql_readonly/strumenti.json): uno strumento per ricetta, il modello mette solo i valori.
 let ricette = [];
 try {
   ricette = leggiRicette();
 } catch (err) {
-  console.error(`[mcp-zucchetti] ricette non caricate (${percorsoRicette()}): ${err.message}`);
+  console.error(`[mcp-hr-sql-readonly] ricette non caricate (${percorsoRicette()}): ${err.message}`);
 }
 for (const r of ricette) {
   const schema = { ambiente: z.string().optional().describe('Nome dell\'ambiente (vuoto = default)') };
@@ -212,7 +212,7 @@ for (const r of ricette) {
     } catch (err) { return errore(err); }
   });
 }
-if (ricette.length) console.error(`[mcp-zucchetti] ${ricette.length} strumenti pronti da ${percorsoRicette()}`);
+if (ricette.length) console.error(`[mcp-hr-sql-readonly] ${ricette.length} strumenti pronti da ${percorsoRicette()}`);
 
 await server.connect(new StdioServerTransport());
-console.error('[mcp-zucchetti] pronto (sola lettura)');
+console.error('[mcp-hr-sql-readonly] pronto (sola lettura)');
