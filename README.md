@@ -4,7 +4,9 @@ Server [MCP](https://modelcontextprotocol.io) per interrogare via SQL, **in sola
 Zucchetti Infinity HR in SaaS. Funziona con qualunque client MCP (Claude Code, Claude Desktop, LM Studio…).
 
 Usa lo stesso servlet della maschera «Esecuzione SQL» dell'applicazione (`cost_bexecrunsql` / `cost_jrunsql`),
-con i permessi dell'utente con cui si fa il login.
+con le credenziali e i permessi dell'utente con cui si fa il login. **Serve un utente con diritti di amministratore**
+sull'ambiente, cioè abilitato alla maschera «Esecuzione SQL»: il server non aggira nessun permesso, usa solo una
+funzione che l'applicazione già espone a quell'utente.
 
 ## Strumenti
 
