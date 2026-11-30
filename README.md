@@ -13,6 +13,12 @@ funzione che l'applicazione già espone a quell'utente.
 > solo per indicare la compatibilità. Licenza: [PolyForm Internal Use 1.0.0](LICENSE): uso libero per l'attività
 > interna della propria azienda, **non è ammesso distribuirlo né rivenderlo**.
 
+## Modelli provati
+
+- **Claude Sonnet 5.5 e Opus 5.5** (e successivi): provato e funzionante con gli strumenti generici.
+- **Modello locale `google/gemma-4-12b`**: provato e funzionante con le ricette (sotto); con i soli strumenti
+  generici un modello di queste dimensioni sceglie spesso la tabella sbagliata.
+
 ## Strumenti
 
 | Tool | Cosa fa |
@@ -28,6 +34,11 @@ Gli errori SQL arrivano leggibili e con un suggerimento (tabella o colonna inesi
 identica ripetuta viene segnalata nella risposta. Sono aiuti pensati per i modelli piccoli e locali.
 
 ## Ricette: strumenti pronti per i modelli piccoli
+
+> **Ricette pronte per Zucchetti Infinity HR.** Il server funziona anche senza, ma con un modello piccolo la differenza
+> è netta: con `google/gemma-4-12b` in locale, sulle stesse domande, da 1 a 7 risposte corrette su 7. Pacchetti di
+> ricette già verificate sugli ambienti reali sono disponibili su licenza o in collaborazione (contatti in fondo).
+> Il formato qui sotto serve per caricarle o per scriverne di proprie.
 
 Un modello piccolo sa riempire 2-3 campi ma non sa scegliere la tabella giusta tra migliaia. Le ricette sono SELECT già
 scritte con segnaposto: il modello sceglie lo strumento e mette solo i valori. Stanno in un file dell'utente, fuori dal
