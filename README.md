@@ -39,6 +39,10 @@ Compila `~/.mcp_zucchetti/ambienti.json` (nome, `url_hr` con `/` finale, `cpazi`
 `ZUCCHETTI_USER_<NOME>` / `ZUCCHETTI_PASS_<NOME>`, con `<NOME>` = nome dell'ambiente in maiuscolo.
 `ZUCCHETTI_USER` / `ZUCCHETTI_PASS` senza suffisso valgono per gli ambienti senza credenziali proprie.
 
+Il `.env` non è nel repository e non viene creato da solo: se manca, il server lo scrive su stderr all'avvio
+e ogni errore di credenziali indica il percorso cercato e il comando `cp` qui sopra. Dopo averlo compilato
+va riavviato il client (o il server), perché il `.env` si legge solo all'avvio.
+
 Il login lo fa il server da solo, in un browser headless, la prima volta e quando la sessione scade.
 
 ## Configurazione del client

@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Server MCP «mcp-zucchetti»: interroga via SQL, in SOLA LETTURA, gli ambienti Zucchetti Infinity HR.
 // stdout è riservato al protocollo MCP: ogni messaggio diagnostico va su stderr.
-import path from 'node:path';
+import fs from 'node:fs';
 import dotenv from 'dotenv';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { cartellaUtente, leggiRegistro, ambiente } from './ambienti.js';
+import { leggiRegistro, ambiente, percorsoEnv, aiutoEnv } from './ambienti.js';
 import { verificaSoloLettura } from './guard.js';
 import { eseguiSelect, sessioneValida } from './sql.js';
 
-dotenv.config({ path: process.env.MCP_ZUCCHETTI_ENV_FILE || path.join(cartellaUtente(), '.env'), quiet: true });
+dotenv.config({ path: percorsoEnv(), quiet: true });
+if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-zucchetti] ${aiutoEnv()}`);
 
 const MAX_RIGHE = Number(process.env.MCP_ZUCCHETTI_MAX_RIGHE) || 500;
 

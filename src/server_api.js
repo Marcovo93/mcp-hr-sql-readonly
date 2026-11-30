@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // Server MCP «mcp-zucchetti-api»: legge i dati HR dalle Zucchetti HR API, in SOLA LETTURA (solo GET).
 // stdout è riservato al protocollo MCP: ogni messaggio diagnostico va su stderr.
-import path from 'node:path';
+import fs from 'node:fs';
 import dotenv from 'dotenv';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { cartellaUtente, leggiRegistro, ambiente } from './ambienti.js';
+import { leggiRegistro, ambiente, percorsoEnv, aiutoEnv } from './ambienti.js';
 import { CATALOGO, VERSIONE_SPEC } from './api/catalogo.js';
 import { validaRichiesta } from './api/parametri.js';
 import { apiGet, credenzialiApi } from './api/client.js';
 
-dotenv.config({ path: process.env.MCP_ZUCCHETTI_ENV_FILE || path.join(cartellaUtente(), '.env'), quiet: true });
+dotenv.config({ path: percorsoEnv(), quiet: true });
+if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-zucchetti-api] ${aiutoEnv()}`);
 
 const MAX_ELEMENTI = Number(process.env.MCP_ZUCCHETTI_MAX_RIGHE) || 500;
 const testo = obj => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2) }] });

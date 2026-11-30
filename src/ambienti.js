@@ -12,6 +12,19 @@ export function cartellaUtente() {
   return process.env.MCP_ZUCCHETTI_HOME || path.join(os.homedir(), '.mcp_zucchetti');
 }
 
+/** File .env delle credenziali: MCP_ZUCCHETTI_ENV_FILE, altrimenti <cartella utente>/.env. */
+export function percorsoEnv() {
+  return process.env.MCP_ZUCCHETTI_ENV_FILE || path.join(cartellaUtente(), '.env');
+}
+
+/** Da aggiungere agli errori di credenziali: quale file si cerca e, se manca, come crearlo. */
+export function aiutoEnv() {
+  const f = percorsoEnv();
+  return fs.existsSync(f)
+    ? `File letto: ${f}.`
+    : `Il file ${f} non esiste: copialo da .env.example (cp .env.example ${f} && chmod 600 ${f}), compilalo e riavvia il server.`;
+}
+
 export function percorsoRegistro() {
   return process.env.MCP_ZUCCHETTI_CONFIG || path.join(cartellaUtente(), 'ambienti.json');
 }
@@ -46,7 +59,7 @@ export function credenziali(nome) {
   const password = process.env[`ZUCCHETTI_PASS_${k}`] || process.env.ZUCCHETTI_PASS || '';
   const ditta = process.env[`ZUCCHETTI_DITTA_${k}`] || '';
   if (!utente || !password) {
-    throw new Error(`Credenziali mancanti per "${nome}": ZUCCHETTI_USER_${k} / ZUCCHETTI_PASS_${k} nel .env.`);
+    throw new Error(`Credenziali mancanti per "${nome}": ZUCCHETTI_USER_${k} / ZUCCHETTI_PASS_${k} nel .env. ${aiutoEnv()}`);
   }
   return { utente, password, ditta };
 }

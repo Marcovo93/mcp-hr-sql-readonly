@@ -1,4 +1,5 @@
 // Client delle Zucchetti HR API: token OAuth2 client credentials, poi SOLO GET.
+import { aiutoEnv } from '../ambienti.js';
 const tokens = new Map(); // nome ambiente -> { token, scade }
 
 export function dimenticaToken() { tokens.clear(); }
@@ -14,7 +15,7 @@ export function credenzialiApi(nome) {
   const secret = process.env[`ZUCCHETTI_API_SECRET_${k}`] || '';
   if (!id || !secret) {
     throw new Error(`Credenziali API mancanti per "${nome}": ZUCCHETTI_API_ID_${k} / ZUCCHETTI_API_SECRET_${k} nel .env `
-      + '(utenza di servizio con secret generato in "HR Autenticazione - Zucchetti HR API").');
+      + `(utenza di servizio con secret generato in "HR Autenticazione - Zucchetti HR API"). ${aiutoEnv()}`);
   }
   return { id, secret };
 }
