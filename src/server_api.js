@@ -18,7 +18,7 @@ const MAX_ELEMENTI = Number(process.env.MCP_ZUCCHETTI_MAX_RIGHE) || 500;
 const testo = obj => ({ content: [{ type: 'text', text: typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2) }] });
 const errore = err => ({ content: [{ type: 'text', text: `Errore: ${err.message}` }], isError: true });
 
-const server = new McpServer({ name: 'mcp-zucchetti-api', version: '0.1.0' });
+const server = new McpServer({ name: 'mcp-zucchetti-api', version: '0.1.0-sperimentale' });
 
 server.registerTool('elenco_ambienti', {
   title: 'Ambienti Zucchetti configurati',
@@ -38,7 +38,7 @@ server.registerTool('elenco_endpoint', {
 }, async () => testo({ versione: VERSIONE_SPEC, endpoint: CATALOGO }));
 
 server.registerTool('api_get', {
-  title: 'Lettura dalle Zucchetti HR API',
+  title: 'Lettura dalle Zucchetti HR API (sperimentale)',
   description: 'Chiama in GET un endpoint del catalogo (vedi "elenco_endpoint") e restituisce il JSON. '
     + 'Solo lettura: nessuna scrittura è possibile. Le date vanno scritte AAAA-MM-GG. Filtrare sempre per azienda e periodo.',
   inputSchema: {
@@ -62,4 +62,4 @@ server.registerTool('api_get', {
 });
 
 await server.connect(new StdioServerTransport());
-console.error('[mcp-zucchetti-api] pronto (stdio, sola lettura)');
+console.error('[mcp-zucchetti-api] pronto (stdio, sola lettura, SPERIMENTALE: mai provato contro un ambiente reale)');

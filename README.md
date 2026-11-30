@@ -8,6 +8,11 @@ con le credenziali e i permessi dell'utente con cui si fa il login. **Serve un u
 sull'ambiente, cioè abilitato alla maschera «Esecuzione SQL»: il server non aggira nessun permesso, usa solo una
 funzione che l'applicazione già espone a quell'utente.
 
+> **Strumento indipendente per consulenti**, compatibile con Zucchetti Infinity HR. Non è un prodotto Zucchetti e non
+> è affiliato né approvato da Zucchetti S.p.A.; «Zucchetti» e «Infinity» sono marchi dei rispettivi titolari, citati
+> solo per indicare la compatibilità. Licenza: [PolyForm Internal Use 1.0.0](LICENSE): uso libero per l'attività
+> interna della propria azienda, **non è ammesso distribuirlo né rivenderlo**.
+
 ## Strumenti
 
 | Tool | Cosa fa |
@@ -96,7 +101,11 @@ Claude Desktop / LM Studio (`mcpServers`):
 Variabili facoltative: `MCP_ZUCCHETTI_HOME` (cartella di registro, `.env` e sessioni), `MCP_ZUCCHETTI_CONFIG`
 (registro altrove), `MCP_ZUCCHETTI_ENV_FILE` (`.env` altrove), `MCP_ZUCCHETTI_MAX_RIGHE`.
 
-## Secondo server: Zucchetti HR API in sola lettura
+## Secondo server: Zucchetti HR API in sola lettura (SPERIMENTALE)
+
+> ⚠️ **Sperimentale:** costruito sulla specifica pubblica e provato solo con risposte simulate, mai contro un
+> ambiente reale (serve il modulo «ZUCCHETTI HR API» in licenza e un'utenza di servizio). Formato del token e delle
+> risposte da verificare alla prima prova dal vivo.
 
 `src/server_api.js` (`mcp-zucchetti-api`) legge i dati attraverso le API REST ufficiali «ZUCCHETTI HR API»
 (specifica 26.03.00), con autenticazione OAuth2 client credentials. Solo GET: le scritture previste dalle API

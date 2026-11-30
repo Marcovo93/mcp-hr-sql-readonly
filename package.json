@@ -23,6 +23,6 @@
     "playwright": "1.61.1",
     "zod": "^4.5.1"
   },
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true
 }
