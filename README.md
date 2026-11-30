@@ -15,8 +15,9 @@ funzione che l'applicazione già espone a quell'utente.
 
 ## Modelli provati
 
-- **Claude Sonnet 5.5 e Opus 5.5** (e successivi): provato e funzionante con gli strumenti generici.
-- **Modello locale `google/gemma-4-12b`**: provato e funzionante con le ricette (sotto); con i soli strumenti
+- **Claude Sonnet 5.5** e successivi: provato e funzionante sui task quotidiani, con gli strumenti generici.
+- **Claude Opus 5.5** e successivi: provato e funzionante sulle operazioni complesse di pianificazione e migrazione.
+- **Modello locale `google/gemma-4-12b`**: provato e funzionante con i query template (sotto); con i soli strumenti
   generici un modello di queste dimensioni sceglie spesso la tabella sbagliata.
 
 ## Strumenti
@@ -28,27 +29,27 @@ funzione che l'applicazione già espone a quell'utente.
 | `cerca_tabelle` | trova tabelle per parole nel nome della tabella o delle sue colonne, senza le tabelle di altri ambienti dati |
 | `descrivi_tabella` | colonne di una tabella (tipo, lunghezza, obbligatorietà) e, con un'azienda, qualche riga di esempio |
 | `stato_sessione` | dice se la sessione salvata è ancora valida |
-| *ricette* | uno strumento per ogni ricetta del file dell'utente (sotto) |
+| *query template* | uno strumento per ogni query template del file dell'utente (sotto) |
 
 Gli errori SQL arrivano leggibili e con un suggerimento (tabella o colonna inesistente, codice senza apici); una chiamata
 identica ripetuta viene segnalata nella risposta. Sono aiuti pensati per i modelli piccoli e locali.
 
-## Ricette: strumenti pronti per i modelli piccoli
+## Query template: strumenti pronti per i modelli piccoli
 
-> **Ricette pronte per Zucchetti Infinity HR.** Il server funziona anche senza, ma con un modello piccolo la differenza
+> **Query template pronti per Zucchetti Infinity HR.** Il server funziona anche senza, ma con un modello piccolo la differenza
 > è netta: con `google/gemma-4-12b` in locale, sulle stesse domande, da 1 a 7 risposte corrette su 7. Pacchetti di
-> ricette già verificate sugli ambienti reali sono disponibili su licenza o in collaborazione (contatti in fondo).
+> query template già verificati sugli ambienti reali sono disponibili su licenza o in collaborazione (contatti in fondo).
 > Il formato qui sotto serve per caricarle o per scriverne di proprie.
 
-Un modello piccolo sa riempire 2-3 campi ma non sa scegliere la tabella giusta tra migliaia. Le ricette sono SELECT già
+Un modello piccolo sa riempire 2-3 campi ma non sa scegliere la tabella giusta tra migliaia. I query template sono SELECT già
 scritte con segnaposto: il modello sceglie lo strumento e mette solo i valori. Stanno in un file dell'utente, fuori dal
-repository: `~/.mcp_hr_sql_readonly/strumenti.json` (o `MCP_HR_SQL_RICETTE`); esempio in `config/strumenti.example.json`.
+repository: `~/.mcp_hr_sql_readonly/query_template.json` (o `MCP_HR_SQL_TEMPLATE`); esempio in `config/query_template.example.json`.
 
 - Segnaposto `{nome}`, senza apici: li mette il server. `{nome:inizio}` aggiunge `%` per le ricerche per iniziale.
 - Tipi: `azienda` (6 cifre, mai corretta), `dipendente` (fino a 7 cifre, completata con zeri), `codice`, `testo`,
   `data` (AAAA-MM-GG), `mese` (AAAA-MM). Con `{ "tipo": "codice", "zeri": 2 }` un `3` diventa `03`.
-- Al caricamento ogni ricetta è controllata (nomi, segnaposto, tipi) e la SELECT deve passare lo stesso controllo di
-  sola lettura delle query libere; una ricetta sbagliata viene segnalata su stderr.
+- Al caricamento ogni query template è controllato (nomi, segnaposto, tipi) e la SELECT deve passare lo stesso controllo di
+  sola lettura delle query libere; un query template sbagliato viene segnalato su stderr.
 
 ## Sicurezza
 
@@ -56,7 +57,7 @@ repository: `~/.mcp_hr_sql_readonly/strumenti.json` (o `MCP_HR_SQL_RICETTE`); es
   scritture, DDL, `EXEC`, `SELECT … INTO`, più statement, commenti e procedure `sp_`/`xp_`. Il controllo
   ignora il testo tra apici, quindi `WHERE DS = 'DELETE'` passa. Sono rifiutate anche le funzioni che in una SELECT
   scrivono o eseguono SQL (es. `query_to_xml`, `dblink`, `nextval` su PostgreSQL) e le stringhe che si possono
-  leggere in due modi (`E'...'`, `$$...$$`). Il controllo vale per ogni SQL inviato, anche quello delle ricette.
+  leggere in due modi (`E'...'`, `$$...$$`). Il controllo vale per ogni SQL inviato, anche quello dei query template.
 - **Solo https**: `url_hr` e `url_api` devono iniziare con `https://`; i nomi degli ambienti ammettono solo lettere,
   cifre, `_` e `-`.
 - **Ambienti dati** (`cpazi`, es. `002`): i nomi tabella si scrivono con il codice dell'ambiente
@@ -153,3 +154,11 @@ npm test
 - Su un tenant PostgreSQL la sintassi è PostgreSQL (`LIMIT`, non `TOP`).
 - Nessuno strumento di scrittura, in nessuno dei due server: è voluto.
 - Server API: provato solo con risposte simulate; la prova dal vivo richiede un ambiente con il modulo in licenza.
+
+## Contatti
+
+Marco Volpe, per i query template pronti, collaborazioni e segnalazioni:
+
+- Email: [marco.volpe@emmecubica.com](mailto:marco.volpe@emmecubica.com)
+- LinkedIn: [linkedin.com/in/marco-volpe-059232137](https://www.linkedin.com/in/marco-volpe-059232137)
+- GitHub: [github.com/Marcovo93](https://github.com/Marcovo93)

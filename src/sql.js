@@ -95,7 +95,7 @@ async function tentativo(amb, sql) {
   return leggiTabella(html);
 }
 
-/** Esegue una SELECT. Il controllo di sola lettura si ripete qui per ogni SQL (query libere, ricette, cerca_tabelle,
+/** Esegue una SELECT. Il controllo di sola lettura si ripete qui per ogni SQL (query libere, query template, cerca_tabelle,
  *  descrivi_tabella): nessuna strada arriva al servlet senza passarlo (revisione 30/11/2026). */
 export async function eseguiSelect(amb, sql) {
   sql = verificaSoloLettura(sql);

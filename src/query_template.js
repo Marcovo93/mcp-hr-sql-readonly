@@ -1,5 +1,5 @@
-// Ricette: strumenti già pronti, definiti dall'utente in un file FUORI dal progetto (default ~/.mcp_hr_sql_readonly/strumenti.json).
-// Ogni ricetta è una SELECT con dei segnaposto {parametro}: il modello sceglie lo strumento e mette solo i valori,
+// Query template: strumenti già pronti, definiti dall'utente in un file FUORI dal progetto (default ~/.mcp_hr_sql_readonly/query_template.json).
+// Ogni query template è una SELECT con dei segnaposto {parametro}: il modello sceglie lo strumento e mette solo i valori,
 // che qui vengono controllati per tipo e scritti tra apici. Il motore è generico; le query (cioè la conoscenza
 // di quale tabella risponde a quale domanda) stanno nel file dell'utente.
 import fs from 'node:fs';
@@ -43,16 +43,16 @@ export const TIPI = {
 
 const letterale = s => `'${s.replace(/'/g, "''")}'`;
 
-export function percorsoRicette() {
-  return process.env.MCP_HR_SQL_RICETTE || path.join(cartellaUtente(), 'strumenti.json');
+export function percorsoTemplate() {
+  return process.env.MCP_HR_SQL_TEMPLATE || path.join(cartellaUtente(), 'query_template.json');
 }
 
-/** Controlla le ricette al caricamento: un file sbagliato si scopre subito, non alla prima domanda del modello. */
-export function validaRicette(lista) {
-  if (!Array.isArray(lista)) errore('Il file delle ricette deve contenere una lista (o { "strumenti": [...] }).');
+/** Controlla i query template al caricamento: un file sbagliato si scopre subito, non alla prima domanda del modello. */
+export function validaTemplate(lista) {
+  if (!Array.isArray(lista)) errore('Il file dei query template deve contenere una lista (o { "template": [...] }).');
   const visti = new Set();
   return lista.map((r, i) => {
-    const dove = `ricetta ${i + 1}${r && r.nome ? ` "${r.nome}"` : ''}`;
+    const dove = `query template ${i + 1}${r && r.nome ? ` "${r.nome}"` : ''}`;
     if (!r || !NOME.test(r.nome || '')) errore(`${dove}: nome mancante o non valido (minuscole, cifre e _).`);
     if (RISERVATI.has(r.nome)) errore(`${dove}: nome riservato a uno strumento del server.`);
     if (visti.has(r.nome)) errore(`${dove}: nome doppio.`);
@@ -77,16 +77,16 @@ export function validaRicette(lista) {
   });
 }
 
-export function leggiRicette(file = percorsoRicette()) {
+export function leggiTemplate(file = percorsoTemplate()) {
   if (!fs.existsSync(file)) return [];
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
-  return validaRicette(Array.isArray(d) ? d : d.strumenti);
+  return validaTemplate(Array.isArray(d) ? d : d.template);
 }
 
 /** SQL finale: ogni valore normalizzato per tipo e scritto tra apici; `:inizio` aggiunge % per la ricerca per iniziale. */
-export function componiSql(ricetta, valori = {}) {
+export function componiSql(template, valori = {}) {
   const pronti = {};
-  for (const [p, { tipo, zeri }] of Object.entries(ricetta.parametri)) {
+  for (const [p, { tipo, zeri }] of Object.entries(template.parametri)) {
     const v = valori[p];
     if (v === undefined || v === null || String(v).trim() === '') errore(`Manca il parametro "${p}" (${TIPI[tipo].descrizione}).`);
     if (typeof v === 'number' && !Number.isInteger(v)) errore(`Parametro "${p}": ${v} non è un ${tipo}; scrivilo come testo tra virgolette, es. "05".`);
@@ -94,5 +94,5 @@ export function componiSql(ricetta, valori = {}) {
     if (zeri && /^\d+$/.test(s) && s.length < zeri) s = s.padStart(zeri, '0');
     pronti[p] = TIPI[tipo].normalizza(s);
   }
-  return ricetta.sql.replace(SEGNAPOSTO, (_, p, mod) => letterale(mod === 'inizio' ? `${pronti[p]}%` : pronti[p]));
+  return template.sql.replace(SEGNAPOSTO, (_, p, mod) => letterale(mod === 'inizio' ? `${pronti[p]}%` : pronti[p]));
 }

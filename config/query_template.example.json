@@ -1,6 +1,6 @@
 {
-  "_nota": "Copia in ~/.mcp_hr_sql_readonly/strumenti.json e scrivi le TUE ricette: tabelle e colonne qui sotto sono inventate.",
-  "strumenti": [
+  "_nota": "Copia in ~/.mcp_hr_sql_readonly/query_template.json e scrivi i TUOI query template: tabelle e colonne qui sotto sono inventate.",
+  "template": [
     {
       "nome": "nome_azienda",
       "descrizione": "Nome di un'azienda dato il suo codice",

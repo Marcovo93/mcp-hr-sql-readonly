@@ -10,7 +10,7 @@ import { leggiRegistro, ambiente, percorsoEnv, aiutoEnv } from './ambienti.js';
 import { verificaSoloLettura } from './guard.js';
 import { eseguiSelect, sessioneValida } from './sql.js';
 import { sqlCercaTabelle, sqlCercaColonne, ordinaTabelle, sqlDescriviTabella, sqlEsempi, compatta, nomeTabella } from './schema.js';
-import { leggiRicette, componiSql, percorsoRicette, TIPI } from './ricette.js';
+import { leggiTemplate, componiSql, percorsoTemplate, TIPI } from './query_template.js';
 
 // I modelli piccoli ripetono spesso la stessa chiamata: lo si dice nella risposta, invece di lasciarli girare a vuoto.
 const giaFatte = new Map();
@@ -183,14 +183,14 @@ server.registerTool(
   },
 );
 
-// Ricette dell'utente (~/.mcp_hr_sql_readonly/strumenti.json): uno strumento per ricetta, il modello mette solo i valori.
-let ricette = [];
+// Query template dell'utente (~/.mcp_hr_sql_readonly/query_template.json): uno strumento per template, il modello mette solo i valori.
+let templates = [];
 try {
-  ricette = leggiRicette();
+  templates = leggiTemplate();
 } catch (err) {
-  console.error(`[mcp-hr-sql-readonly] ricette non caricate (${percorsoRicette()}): ${err.message}`);
+  console.error(`[mcp-hr-sql-readonly] query template non caricati (${percorsoTemplate()}): ${err.message}`);
 }
-for (const r of ricette) {
+for (const r of templates) {
   const schema = { ambiente: z.string().optional().describe('Nome dell\'ambiente (vuoto = default)') };
   for (const [p, { tipo, zeri }] of Object.entries(r.parametri)) {
     // i codici sono testo: come numero perderebbero gli zeri iniziali ("03" -> 3)
@@ -212,7 +212,7 @@ for (const r of ricette) {
     } catch (err) { return errore(err); }
   });
 }
-if (ricette.length) console.error(`[mcp-hr-sql-readonly] ${ricette.length} strumenti pronti da ${percorsoRicette()}`);
+if (templates.length) console.error(`[mcp-hr-sql-readonly] ${templates.length} strumenti pronti da ${percorsoTemplate()}`);
 
 await server.connect(new StdioServerTransport());
 console.error('[mcp-hr-sql-readonly] pronto (sola lettura)');
