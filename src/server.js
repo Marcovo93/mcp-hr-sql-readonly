@@ -49,7 +49,10 @@ server.registerTool(
     description: 'Esegue UNA SELECT su un ambiente Zucchetti e restituisce colonne e righe in JSON. '
       + 'Rifiuta tutto ciò che non è una SELECT singola: scritture, DDL, EXEC, SELECT INTO, più statement, commenti. '
       + 'Su un ambiente dati diverso da 001 i nomi delle tabelle vanno scritti con il suo codice (es. hrdd_002employee00). '
-      + 'Filtrare sempre per IDCOMPANY e limitare le righe (TOP su SQL Server, LIMIT su PostgreSQL).',
+      + 'Filtrare sempre per IDCOMPANY e limitare le righe (TOP su SQL Server, LIMIT su PostgreSQL). '
+      + 'Non inventare nomi di tabella o colonna: se non li conosci, cercali prima in INFORMATION_SCHEMA.TABLES '
+      + 'e INFORMATION_SCHEMA.COLUMNS. I codici (IDCOMPANY, IDEMPLOY...) sono testo: tra apici, con tutti gli zeri '
+      + "(es. IDCOMPANY = '000123').",
     inputSchema: {
       ambiente: z.string().optional().describe('Nome dell\'ambiente (vuoto = default del registro)'),
       sql: z.string().describe('Query SQL: una sola SELECT'),

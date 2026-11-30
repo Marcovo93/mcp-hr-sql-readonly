@@ -13,13 +13,33 @@ export function frameBuster(html) {
   return /window\.open\(\s*["']\.\.\/index\.htm["']/i.test(html);
 }
 
+const ENTITA = { '&#39;': "'", '&apos;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&amp;': '&' };
+const decodifica = s => s.replace(/&(#39|apos|quot|lt|gt|nbsp|amp);/g, e => ENTITA[e]);
+
+/** Suggerimento per gli errori più comuni di chi non conosce lo schema (nomi inventati, codici senza apici). */
+function suggerimento(msg) {
+  if (/Invalid object name/i.test(msg)) {
+    return ' SUGGERIMENTO: la tabella non esiste, non inventare i nomi. Cercala con '
+      + "SELECT TOP 50 TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE '%parola%' ORDER BY TABLE_NAME.";
+  }
+  if (/Invalid column name/i.test(msg)) {
+    return ' SUGGERIMENTO: la colonna non esiste. Leggi le colonne con '
+      + "SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'nome_tabella'.";
+  }
+  if (/Conversion failed|converting the varchar/i.test(msg)) {
+    return " SUGGERIMENTO: i codici (IDCOMPANY, IDEMPLOY...) sono testo: scrivili tra apici con tutti gli zeri, es. IDCOMPANY = '000123'.";
+  }
+  return '';
+}
+
 /** Classifica la risposta di cost_jrunsql: 'vuota' | 'scaduta' | 'errore' | 'righe'. Pura. */
 export function classifica(html) {
   if (html.includes('None rows are selected')) return { tipo: 'vuota' };
   if (paginaLogin(html) || frameBuster(html)) return { tipo: 'scaduta' };
   const righe = html.includes('<TR>');
   if (html.includes('DBException') || (html.includes('Exception') && !righe)) {
-    return { tipo: 'errore', messaggio: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 4000) };
+    const msg = decodifica(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 4000);
+    return { tipo: 'errore', messaggio: msg + suggerimento(msg) };
   }
   // una SELECT senza righe né errore non ha motivo legittimo: la si tratta come sessione scaduta
   if (!righe) return { tipo: 'scaduta' };

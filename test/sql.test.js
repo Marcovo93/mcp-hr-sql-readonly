@@ -14,6 +14,16 @@ test('classifica le risposte del servlet', () => {
   assert.equal(classifica('<TABLE><TR><TD>A</TD></TR></TABLE>').tipo, 'righe');
 });
 
+test('errori: entità HTML decodificate e suggerimento per nomi inesistenti', () => {
+  const t = classifica("<b>DBException</b> Invalid object name &#39;hrdd_01company02&#39;.");
+  assert.match(t.messaggio, /Invalid object name 'hrdd_01company02'/);
+  assert.match(t.messaggio, /INFORMATION_SCHEMA\.TABLES/);
+  const c = classifica("<b>DBException</b> Invalid column name &#39;PIPPO&#39;.");
+  assert.match(c.messaggio, /INFORMATION_SCHEMA\.COLUMNS/);
+  const n = classifica('<b>DBException</b> Conversion failed when converting the varchar value');
+  assert.match(n.messaggio, /tra apici/);
+});
+
 test('legge la tabella HTML', () => {
   const html = '<TABLE><TR><TD>ID</TD><TD>DS</TD></TR><TR><TD>1</TD><TD>a &lt;&gt; b</TD></TR><TR><TD>2</TD><TD>&nbsp;</TD></TR></TABLE>';
   assert.deepEqual(leggiTabella(html), {
