@@ -1,0 +1,17 @@
+{
+  "_nota": "Copia in ~/.mcp_zucchetti/strumenti.json e scrivi le TUE ricette: tabelle e colonne qui sotto sono inventate.",
+  "strumenti": [
+    {
+      "nome": "nome_azienda",
+      "descrizione": "Nome di un'azienda dato il suo codice",
+      "parametri": { "azienda": "azienda" },
+      "sql": "SELECT CODICE, NOME FROM tabella_aziende WHERE CODICE = {azienda}"
+    },
+    {
+      "nome": "dettaglio_codice",
+      "descrizione": "Dettaglio di un codice di un'azienda",
+      "parametri": { "azienda": "azienda", "codice": { "tipo": "codice", "zeri": 2 } },
+      "sql": "SELECT CODICE, DESCRIZIONE FROM tabella_codici WHERE IDCOMPANY = {azienda} AND CODICE = {codice}"
+    }
+  ]
+}

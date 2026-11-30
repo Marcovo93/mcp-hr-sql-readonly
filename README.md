@@ -11,8 +11,33 @@ con i permessi dell'utente con cui si fa il login.
 | Tool | Cosa fa |
 |---|---|
 | `elenco_ambienti` | elenca gli ambienti del registro locale |
-| `query` | esegue **una** SELECT e restituisce colonne e righe in JSON (default 500 righe al massimo) |
+| `query` | esegue **una** SELECT e restituisce colonne e righe in JSON compatto (righe come array, spazi finali e colonne sempre vuote tolti; tetti `MCP_ZUCCHETTI_MAX_RIGHE` e `MCP_ZUCCHETTI_MAX_CARATTERI`) |
+| `cerca_tabelle` | trova tabelle per parole nel nome della tabella o delle sue colonne, senza le tabelle di altri ambienti dati |
+| `descrivi_tabella` | colonne di una tabella (tipo, lunghezza, obbligatorietà) e, con un'azienda, qualche riga di esempio |
 | `stato_sessione` | dice se la sessione salvata è ancora valida |
+| *ricette* | uno strumento per ogni ricetta del file dell'utente (sotto) |
+
+Gli errori SQL arrivano leggibili e con un suggerimento (tabella o colonna inesistente, codice senza apici); una chiamata
+identica ripetuta viene segnalata nella risposta. Sono aiuti pensati per i modelli piccoli e locali.
+
+## Ricette: strumenti pronti per i modelli piccoli
+
+Un modello piccolo sa riempire 2-3 campi ma non sa scegliere la tabella giusta tra migliaia. Le ricette sono SELECT già
+scritte con segnaposto: il modello sceglie lo strumento e mette solo i valori. Stanno in un file dell'utente, fuori dal
+repository: `~/.mcp_zucchetti/strumenti.json` (o `MCP_ZUCCHETTI_RICETTE`); esempio in `config/strumenti.example.json`.
+
+- Segnaposto `{nome}`, senza apici: li mette il server. `{nome:inizio}` aggiunge `%` per le ricerche per iniziale.
+- Tipi: `azienda` (6 cifre, mai corretta), `dipendente` (fino a 7 cifre, completata con zeri), `codice`, `testo`,
+  `data` (AAAA-MM-GG), `mese` (AAAA-MM). Con `{ "tipo": "codice", "zeri": 2 }` un `3` diventa `03`.
+- Al caricamento ogni ricetta è controllata (nomi, segnaposto, tipi) e la SELECT deve passare lo stesso controllo di
+  sola lettura delle query libere; una ricetta sbagliata viene segnalata su stderr.
+
+## Banco di prova
+
+`npm run banco` fa domande fisse a un modello con API compatibile OpenAI (LM Studio, Ollama...) che usa questo server, e
+conta risposte corrette, passi, errori e tempi. Domande e risposte attese in `~/.mcp_zucchetti/banco.json` (esempio in
+`config/banco.example.json`), risultati in `~/.mcp_zucchetti/banco_risultati/`. Opzioni: `--modello=`, `--solo=id1,id2`,
+`--file=`.
 
 ## Sicurezza
 
