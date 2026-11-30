@@ -68,6 +68,13 @@ repository: `~/.mcp_hr_sql_readonly/query_template.json` (o `MCP_HR_SQL_TEMPLATE
 - **Niente dati dell'utente nel progetto.** Registro degli ambienti, credenziali e sessioni stanno in
   `~/.mcp_hr_sql_readonly/` (cartella 700, file 600), fuori dal repository: nel progetto ci sono solo esempi.
 
+## Dati personali
+
+Il server gira sul computer di chi lo installa e non invia dati all'autore né a terzi. Chi lo usa è titolare o
+responsabile del trattamento dei dati che interroga: in particolare, se si usa un modello AI in cloud, le risposte con
+dati personali vengono inviate al fornitore del modello, ed è compito di chi lo usa valutarne la conformità al GDPR.
+Con un modello locale i dati restano sul proprio computer.
+
 ## Struttura del progetto
 
 ```text
