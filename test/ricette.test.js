@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { validaRicette, componiSql, TIPI } from '../src/ricette.js';
+
+const R = (x = {}) => ({
+  nome: 'elenco_righe', descrizione: 'Righe di un\'azienda',
+  parametri: { azienda: 'azienda' },
+  sql: 'SELECT A, B FROM tabella_x WHERE IDCOMPANY = {azienda} ORDER BY A', ...x,
+});
+
+test('ricetta valida: compone la SELECT con valori tra apici', () => {
+  const [r] = validaRicette([R()]);
+  assert.equal(componiSql(r, { azienda: '123456' }), "SELECT A, B FROM tabella_x WHERE IDCOMPANY = '123456' ORDER BY A");
+});
+
+test('tipi: azienda 6 cifre senza correzioni, dipendente riempito di zeri, testo con apice raddoppiato', () => {
+  const [r] = validaRicette([R({ parametri: { azienda: 'azienda', dipendente: 'dipendente', cognome: 'testo' },
+    sql: 'SELECT A FROM t WHERE IDCOMPANY = {azienda} AND IDEMPLOY = {dipendente} AND C = {cognome}' })]);
+  assert.equal(componiSql(r, { azienda: '123456', dipendente: '3', cognome: "D'ANGELO" }),
+    "SELECT A FROM t WHERE IDCOMPANY = '123456' AND IDEMPLOY = '0000003' AND C = 'D''ANGELO'");
+  assert.throws(() => componiSql(r, { azienda: '12345', dipendente: '3', cognome: 'X' }), /6 cifre/);
+  assert.throws(() => componiSql(r, { azienda: '123456', dipendente: '12345678', cognome: 'X' }), /dipendente/);
+  assert.throws(() => componiSql(r, { azienda: '123456', dipendente: '3' }), /cognome/);
+});
+
+test('modificatore :inizio per le ricerche per iniziale', () => {
+  const [r] = validaRicette([R({ parametri: { azienda: 'azienda', cognome: 'testo' },
+    sql: 'SELECT A FROM t WHERE IDCOMPANY = {azienda} AND C LIKE {cognome:inizio}' })]);
+  assert.equal(componiSql(r, { azienda: '123456', cognome: 'ros' }), "SELECT A FROM t WHERE IDCOMPANY = '123456' AND C LIKE 'ROS%'");
+});
+
+test('data e mese', () => {
+  assert.equal(TIPI.data.normalizza('2026-11-30'), '2026-11-30');
+  assert.throws(() => TIPI.data.normalizza('30/11/2026'));
+  assert.equal(TIPI.mese.normalizza('2026-11'), '2026-11');
+  assert.throws(() => TIPI.mese.normalizza('2026-13'));
+});
+
+test('ricette sbagliate: rifiutate al caricamento con il motivo', () => {
+  assert.throws(() => validaRicette([R({ nome: 'query' })]), /riservato/);
+  assert.throws(() => validaRicette([R({ nome: 'Nome Brutto' })]), /nome/);
+  assert.throws(() => validaRicette([R({ parametri: { azienda: 'sconosciuto' } })]), /tipo/);
+  assert.throws(() => validaRicette([R({ sql: 'SELECT A FROM t WHERE IDCOMPANY = {azienda} AND B = {altro}' })]), /altro/);
+  assert.throws(() => validaRicette([R({ parametri: { azienda: 'azienda', mai: 'codice' } })]), /mai/);
+  assert.throws(() => validaRicette([R({ sql: 'DELETE FROM t WHERE IDCOMPANY = {azienda}' })]), /SELECT|lettura|vietat/i);
+  assert.throws(() => validaRicette([R(), R()]), /doppio/);
+  assert.throws(() => validaRicette([R({ sql: "SELECT A FROM t WHERE IDCOMPANY = '{azienda}'" })]), /apici/);
+});

@@ -10,6 +10,7 @@ import { leggiRegistro, ambiente, percorsoEnv, aiutoEnv } from './ambienti.js';
 import { verificaSoloLettura } from './guard.js';
 import { eseguiSelect, sessioneValida } from './sql.js';
 import { sqlCercaTabelle, sqlCercaColonne, ordinaTabelle, sqlDescriviTabella, sqlEsempi, compatta, nomeTabella } from './schema.js';
+import { leggiRicette, componiSql, percorsoRicette, TIPI } from './ricette.js';
 
 // I modelli piccoli ripetono spesso la stessa chiamata: lo si dice nella risposta, invece di lasciarli girare a vuoto.
 const giaFatte = new Map();
@@ -181,6 +182,33 @@ server.registerTool(
     } catch (err) { return errore(err); }
   },
 );
+
+// Ricette dell'utente (~/.mcp_zucchetti/strumenti.json): uno strumento per ricetta, il modello mette solo i valori.
+let ricette = [];
+try {
+  ricette = leggiRicette();
+} catch (err) {
+  console.error(`[mcp-zucchetti] ricette non caricate (${percorsoRicette()}): ${err.message}`);
+}
+for (const r of ricette) {
+  const schema = { ambiente: z.string().optional().describe('Nome dell\'ambiente (vuoto = default)') };
+  for (const [p, tipo] of Object.entries(r.parametri)) schema[p] = z.union([z.string(), z.number()]).describe(TIPI[tipo].descrizione);
+  server.registerTool(r.nome, {
+    title: r.nome,
+    description: `${r.descrizione} (strumento pronto: preferiscilo a "query" quando risponde alla domanda).`,
+    inputSchema: schema,
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, async ({ ambiente: nome, ...valori }) => {
+    try {
+      const amb = ambiente(nome);
+      const { colonne, righe } = await eseguiSelect(amb, componiSql(r, valori));
+      const out = { ambiente: amb.nome, ...compatta(colonne, righe, { maxRighe: MAX_RIGHE, maxCaratteri: MAX_CARATTERI }) };
+      if (!righe.length) out.nota = 'Nessuna riga: controlla i valori (azienda a 6 cifre, codici esatti).';
+      return testo(ripetizione(r.nome, { nome, valori }, out));
+    } catch (err) { return errore(err); }
+  });
+}
+if (ricette.length) console.error(`[mcp-zucchetti] ${ricette.length} strumenti pronti da ${percorsoRicette()}`);
 
 await server.connect(new StdioServerTransport());
 console.error('[mcp-zucchetti] pronto (sola lettura)');
