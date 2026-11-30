@@ -110,11 +110,10 @@ Claude Desktop / LM Studio (`mcpServers`):
 Variabili facoltative: `MCP_HR_SQL_HOME` (cartella di registro, `.env` e sessioni), `MCP_HR_SQL_CONFIG`
 (registro altrove), `MCP_HR_SQL_ENV_FILE` (`.env` altrove), `MCP_HR_SQL_MAX_RIGHE`.
 
-## Secondo server: Zucchetti HR API in sola lettura (SPERIMENTALE)
+## Secondo server: Zucchetti HR API in sola lettura (in sviluppo)
 
-> ⚠️ **Sperimentale:** costruito sulla specifica pubblica e provato solo con risposte simulate, mai contro un
-> ambiente reale (serve il modulo «ZUCCHETTI HR API» in licenza e un'utenza di servizio). Formato del token e delle
-> risposte da verificare alla prima prova dal vivo.
+> 🚧 **In sviluppo, non ancora stabile.** Costruito sulla specifica pubblica 26.03.00: ci stiamo lavorando e il
+> collaudo su un ambiente reale è il prossimo passo.
 
 `src/server_api.js` (`mcp-hr-api-readonly`) legge i dati attraverso le API REST ufficiali «ZUCCHETTI HR API»
 (specifica 26.03.00), con autenticazione OAuth2 client credentials. Solo GET: le scritture previste dalle API
@@ -153,11 +152,14 @@ npm test
 - Il risultato arriva dalla tabella HTML del servlet: i valori sono testo (`3.0` per un intero 3).
 - Su un tenant PostgreSQL la sintassi è PostgreSQL (`LIMIT`, non `TOP`).
 - Nessuno strumento di scrittura, in nessuno dei due server: è voluto.
-- Server API: provato solo con risposte simulate; la prova dal vivo richiede un ambiente con il modulo in licenza.
+- Server API: in sviluppo, non ancora stabile.
 
 ## Contatti
 
-Marco Volpe, per i query template pronti, collaborazioni e segnalazioni:
+Vuoi che il tuo modello risponda giusto al primo colpo sul tuo Zucchetti Infinity HR? Query template pronti e
+verificati, integrazioni su misura, collaborazioni o anche solo un'idea da proporre: scrivimi.
+
+**Marco Volpe**
 
 - Email: [marco.volpe@emmecubica.com](mailto:marco.volpe@emmecubica.com)
 - LinkedIn: [linkedin.com/in/marco-volpe-059232137](https://www.linkedin.com/in/marco-volpe-059232137)
