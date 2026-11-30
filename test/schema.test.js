@@ -1,10 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sqlCercaTabelle, sqlDescriviTabella, sqlEsempi, compatta } from '../src/schema.js';
+import { sqlCercaTabelle, sqlCercaColonne, ordinaTabelle, sqlDescriviTabella, sqlEsempi, compatta } from '../src/schema.js';
 import { verificaSoloLettura } from '../src/guard.js';
 
 const SS = { nome: 'a', db: 'sqlserver', cpazi: '001' };
 const PG = { nome: 'p', db: 'postgresql', cpazi: '001' };
+
+test('cerca colonne: nome colonna con le parole, sola lettura', () => {
+  const q = sqlCercaColonne(SS, 'orari');
+  assert.match(q, /^SELECT TOP 300 TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA\.COLUMNS WHERE LOWER\(COLUMN_NAME\) LIKE '%orari%'/);
+  assert.doesNotThrow(() => verificaSoloLettura(q));
+});
+
+test('ordinaTabelle: via gli altri ambienti dati, prima i nomi che iniziano con la parola e i più corti', () => {
+  const nomi = ['ba_idp_company_mapping', 'coda_001company00', 'coda_005company00', 'xxxx_001company', 'abcd_001mycompanyzz', 'senza_codice_company'];
+  assert.deepEqual(ordinaTabelle(nomi, SS, 'company'),
+    ['xxxx_001company', 'coda_001company00', 'abcd_001mycompanyzz', 'senza_codice_company', 'ba_idp_company_mapping']);
+  assert.deepEqual(ordinaTabelle(['coda_005company00', 'coda_001company00'], { ...SS, cpazi: '005' }, 'company'), ['coda_005company00']);
+});
 
 test('cerca_tabelle: SQL Server con TOP, _ letterale con ESCAPE, più parole in AND', () => {
   const q = sqlCercaTabelle(SS, 'hatg count_day', 30);

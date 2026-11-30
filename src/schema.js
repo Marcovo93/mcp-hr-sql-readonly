@@ -14,15 +14,47 @@ function intero(n, min, max, def) {
   return Math.min(Math.max(v, min), max);
 }
 
-/** Tabelle il cui nome contiene TUTTE le parole (separate da spazi). `_` cercato come carattere, non jolly. */
-export function sqlCercaTabelle(amb, parole, max = 50) {
+function paroleValidate(parole) {
   const lista = String(parole || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!lista.length || lista.length > 5) throw new Error('Da 1 a 5 parole da cercare nel nome della tabella.');
   for (const p of lista) {
     if (!PAROLA.test(p)) throw new Error(`Parola non ammessa: "${p}" (solo lettere, cifre e _, da 2 a 40 caratteri).`);
   }
-  const cond = lista.map(p => `LOWER(TABLE_NAME) LIKE '%${p.replace(/_/g, '!_')}%' ESCAPE '!'`).join(' AND ');
-  return limita(amb, `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE ${cond} ORDER BY TABLE_NAME`, intero(max, 1, 200, 50));
+  return lista;
+}
+const condizione = (campo, lista) => lista.map(p => `LOWER(${campo}) LIKE '%${p.replace(/_/g, '!_')}%' ESCAPE '!'`).join(' AND ');
+
+/** Tabelle il cui nome contiene TUTTE le parole (separate da spazi). `_` cercato come carattere, non jolly.
+ *  Se ne prendono molte (500): ordinamento e taglio li fa `ordinaTabelle`, non l'ordine alfabetico. */
+export function sqlCercaTabelle(amb, parole, max = 500) {
+  const lista = paroleValidate(parole);
+  return limita(amb, `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE ${condizione('TABLE_NAME', lista)} ORDER BY TABLE_NAME`,
+    intero(max, 1, 500, 500));
+}
+
+/** Colonne il cui nome contiene TUTTE le parole: trovano la tabella anche quando il nome della tabella non aiuta. */
+export function sqlCercaColonne(amb, parole, max = 300) {
+  const lista = paroleValidate(parole);
+  return limita(amb, `SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE ${condizione('COLUMN_NAME', lista)} `
+    + 'ORDER BY TABLE_NAME, COLUMN_NAME', intero(max, 1, 500, 300));
+}
+
+/** Codice ambiente dati nel nome (prefisso_NNNnome, es. hrdd_005employee00), o null se il nome non ne ha. */
+export function codiceAmbienteDati(tabella) {
+  const m = /^[a-z0-9]+_(\d{3})[a-z]/i.exec(tabella);
+  return m ? m[1] : null;
+}
+
+/** Tiene le tabelle dell'ambiente dati dell'ambiente (e quelle senza codice), le più corte e vicine alle parole prima. */
+export function ordinaTabelle(nomi, amb, parole) {
+  const cod = amb.cpazi || '001';
+  const lista = String(parole || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const voto = t => {
+    const n = t.toLowerCase().replace(/^[a-z0-9]+_\d{3}/, '');
+    return (lista.some(p => n === p || n.startsWith(p)) ? 0 : 1000) + t.length;
+  };
+  return [...new Set(nomi)].filter(t => { const c = codiceAmbienteDati(t); return !c || c === cod; })
+    .sort((a, b) => voto(a) - voto(b) || a.localeCompare(b));
 }
 
 export function nomeTabella(tabella) {

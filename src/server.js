@@ -9,7 +9,20 @@ import { z } from 'zod';
 import { leggiRegistro, ambiente, percorsoEnv, aiutoEnv } from './ambienti.js';
 import { verificaSoloLettura } from './guard.js';
 import { eseguiSelect, sessioneValida } from './sql.js';
-import { sqlCercaTabelle, sqlDescriviTabella, sqlEsempi, compatta, nomeTabella } from './schema.js';
+import { sqlCercaTabelle, sqlCercaColonne, ordinaTabelle, sqlDescriviTabella, sqlEsempi, compatta, nomeTabella } from './schema.js';
+
+// I modelli piccoli ripetono spesso la stessa chiamata: lo si dice nella risposta, invece di lasciarli girare a vuoto.
+const giaFatte = new Map();
+function ripetizione(strumento, args, out) {
+  const k = `${strumento} ${JSON.stringify(args)}`;
+  const n = (giaFatte.get(k) || 0) + 1;
+  giaFatte.set(k, n);
+  if (giaFatte.size > 500) giaFatte.delete(giaFatte.keys().next().value);
+  return n > 1
+    ? { ...out, nota_ripetizione: `Chiamata identica già fatta ${n - 1} volta/e: il risultato non cambia. `
+      + 'Usa i risultati qui sopra (descrivi_tabella su una tabella, poi query) oppure cambia parole.' }
+    : out;
+}
 
 dotenv.config({ path: percorsoEnv(), quiet: true });
 if (!fs.existsSync(percorsoEnv())) console.error(`[mcp-zucchetti] ${aiutoEnv()}`);
@@ -69,7 +82,8 @@ server.registerTool(
       const query = verificaSoloLettura(sql);
       const amb = ambiente(nome);
       const { colonne, righe } = await eseguiSelect(amb, query);
-      return testo({ ambiente: amb.nome, ...compatta(colonne, righe, { maxRighe: max_righe || MAX_RIGHE, maxCaratteri: MAX_CARATTERI }) });
+      return testo(ripetizione('query', { nome, sql, max_righe },
+        { ambiente: amb.nome, ...compatta(colonne, righe, { maxRighe: max_righe || MAX_RIGHE, maxCaratteri: MAX_CARATTERI }) }));
     } catch (err) { return errore(err); }
   },
 );
@@ -78,21 +92,36 @@ server.registerTool(
   'cerca_tabelle',
   {
     title: 'Cerca tabelle per nome',
-    description: 'Trova le tabelle il cui nome contiene tutte le parole date (es. "employee", "hatg count"). '
-      + 'Usalo PRIMA di scrivere una query, invece di indovinare i nomi.',
+    description: 'Trova le tabelle il cui nome contiene tutte le parole date (es. "employee", "company"), e le tabelle '
+      + 'che hanno una COLONNA con quelle parole nel nome (es. "orari" trova le colonne TORARI_*). I nomi sono in inglese '
+      + 'o abbreviati: prova parole corte. Usalo PRIMA di scrivere una query, poi passa a descrivi_tabella: '
+      + 'non ripetere la stessa ricerca.',
     inputSchema: {
       ambiente: z.string().optional().describe('Nome dell\'ambiente (vuoto = default)'),
       parole: z.string().describe('Da 1 a 5 parole separate da spazi: lettere, cifre e _'),
-      max: z.number().int().positive().max(200).optional().describe('Tabelle restituite al massimo (default 50)'),
+      max: z.number().int().positive().max(100).optional().describe('Tabelle restituite al massimo (default 25)'),
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
   async ({ ambiente: nome, parole, max }) => {
     try {
       const amb = ambiente(nome);
-      const { righe } = await eseguiSelect(amb, sqlCercaTabelle(amb, parole, max));
-      const tabelle = righe.map(r => Object.values(r)[0]);
-      return testo({ ambiente: amb.nome, tabelle, ...(tabelle.length ? {} : { nota: 'Nessuna tabella: prova una parola più corta.' }) });
+      const limite = max || 25;
+      const t = await eseguiSelect(amb, sqlCercaTabelle(amb, parole));
+      const tutte = ordinaTabelle(t.righe.map(r => String(Object.values(r)[0]).trim()), amb, parole);
+      const c = await eseguiSelect(amb, sqlCercaColonne(amb, parole));
+      const perTabella = new Map();
+      for (const r of c.righe) {
+        const [tab, col] = Object.values(r).map(x => String(x).trim());
+        if (!perTabella.has(tab)) perTabella.set(tab, []);
+        perTabella.get(tab).push(col);
+      }
+      const conColonne = ordinaTabelle([...perTabella.keys()], amb, parole).slice(0, limite)
+        .map(tab => `${tab}: ${perTabella.get(tab).slice(0, 5).join(', ')}`);
+      const out = { ambiente: amb.nome, tabelle: tutte.slice(0, limite), totale_tabelle: tutte.length, tabelle_con_colonne: conColonne };
+      if (tutte.length > limite) out.nota = `Mostrate ${limite} di ${tutte.length}: aggiungi una seconda parola per restringere.`;
+      if (!tutte.length && !conColonne.length) out.nota = 'Niente: prova una parola più corta o in inglese.';
+      return testo(ripetizione('cerca_tabelle', { nome, parole, max }, out));
     } catch (err) { return errore(err); }
   },
 );
@@ -131,7 +160,7 @@ server.registerTool(
           out.esempi = compatta(e.colonne, e.righe, { maxRighe: 10, maxCaratteri: MAX_CARATTERI / 2 });
         }
       }
-      return testo(out);
+      return testo(ripetizione('descrivi_tabella', { nome, tabella, azienda, esempi }, out));
     } catch (err) { return errore(err); }
   },
 );
