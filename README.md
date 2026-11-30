@@ -156,8 +156,9 @@ npm test
 
 ## Contatti
 
-Vuoi che il tuo modello risponda giusto al primo colpo sul tuo Zucchetti Infinity HR? Query template pronti e
-verificati, integrazioni su misura, collaborazioni o anche solo un'idea da proporre: scrivimi.
+Nel progetto c'è solo un esempio di query template. I query template completi, verificati sugli ambienti reali,
+sono la parte di lavoro più consistente: sono disponibili a pagamento, oppure possiamo sentirci per una possibile
+collaborazione.
 
 **Marco Volpe**
 
