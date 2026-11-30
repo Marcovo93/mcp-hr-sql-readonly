@@ -194,7 +194,7 @@ for (const r of templates) {
   const schema = { ambiente: z.string().optional().describe('Nome dell\'ambiente (vuoto = default)') };
   for (const [p, { tipo, zeri }] of Object.entries(r.parametri)) {
     // i codici sono testo: come numero perderebbero gli zeri iniziali ("03" -> 3)
-    const base = ['codice', 'testo', 'data', 'mese'].includes(tipo) ? z.string() : z.union([z.string(), z.number()]);
+    const base = ['codice', 'testo', 'data', 'mese', 'login'].includes(tipo) ? z.string() : z.union([z.string(), z.number()]);
     schema[p] = base.describe(`${TIPI[tipo].descrizione}${zeri ? `; ${zeri} caratteri, es. "${'1'.padStart(zeri, '0')}"` : ''}. Scrivilo come testo tra virgolette.`);
   }
   server.registerTool(r.nome, {

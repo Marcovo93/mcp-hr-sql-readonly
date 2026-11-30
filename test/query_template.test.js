@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validaTemplate, componiSql, TIPI } from '../src/query_template.js';
+import { validaTemplate, componiSql, TIPI, segnapostoTraApici } from '../src/query_template.js';
 
 const R = (x = {}) => ({
   nome: 'elenco_righe', descrizione: 'Righe di un\'azienda',
@@ -55,4 +55,17 @@ test('query template sbagliati: rifiutati al caricamento con il motivo', () => {
   assert.throws(() => validaTemplate([R({ sql: 'DELETE FROM t WHERE IDCOMPANY = {azienda}' })]), /SELECT|lettura|vietat/i);
   assert.throws(() => validaTemplate([R(), R()]), /doppio/);
   assert.throws(() => validaTemplate([R({ sql: "SELECT A FROM t WHERE IDCOMPANY = '{azienda}'" })]), /apici/);
+});
+
+test('tipo login: tiene maiuscole e minuscole, rifiuta spazi e apici', () => {
+  assert.equal(TIPI.login.normalizza('mario_rossi.1'), 'mario_rossi.1');
+  assert.throws(() => TIPI.login.normalizza("a' OR 1=1"), /login/);
+  assert.throws(() => TIPI.login.normalizza('a b'), /login/);
+});
+
+test('segnaposto tra apici: riconosciuto solo se davvero dentro una stringa', () => {
+  assert.equal(segnapostoTraApici("WHERE A = '{x}'"), true);
+  assert.equal(segnapostoTraApici("WHERE A = 'l''{x}'"), true);
+  assert.equal(segnapostoTraApici("WHERE A = SUBSTRING({m}, 6, 2) + '-' + LEFT({m}, 4)"), false);
+  assert.equal(segnapostoTraApici("WHERE A = REPLACE({g}, '-', '') AND B = {x}"), false);
 });

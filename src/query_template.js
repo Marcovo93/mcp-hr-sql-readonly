@@ -35,11 +35,27 @@ export const TIPI = {
     descrizione: 'Codice: lettere, cifre, _ . - (massimo 20 caratteri)',
     normalizza: v => (/^[A-Za-z0-9_.-]{1,20}$/.test(v) ? v.toUpperCase() : errore(`codice "${v}": solo lettere, cifre, _ . - (massimo 20).`)),
   },
+  login: {
+    descrizione: 'Nome di login di un utente, esattamente com\'è scritto (es. MARIO.ROSSI o mario_rossi)',
+    normalizza: v => (/^[A-Za-z0-9_.@-]{1,60}$/.test(v) ? v : errore(`login "${v}": solo lettere, cifre e _ . @ - (massimo 60), senza spazi.`)),
+  },
   testo: {
     descrizione: 'Testo breve (es. un cognome): lettere, cifre, spazi, apostrofo, punto, trattino',
     normalizza: v => (/^[\p{L}0-9 '.-]{1,40}$/u.test(v) ? v.toUpperCase() : errore(`testo "${v}": massimo 40 caratteri tra lettere, cifre, spazi, ' . -`)),
   },
 };
+
+/** Vero se un segnaposto {x} sta dentro una stringa tra apici (letta davvero, con '' come apice interno). */
+export function segnapostoTraApici(sql) {
+  let dentro = false;
+  for (let i = 0; i < sql.length; i++) {
+    if (sql[i] === "'") {
+      if (dentro && sql[i + 1] === "'") { i++; continue; }
+      dentro = !dentro;
+    } else if (dentro && sql[i] === '{' && /[a-z]/i.test(sql[i + 1] || '')) return true;
+  }
+  return false;
+}
 
 const letterale = s => `'${s.replace(/'/g, "''")}'`;
 
@@ -67,7 +83,7 @@ export function validaTemplate(lista) {
       parametri[p] = d;
     }
     const sql = String(r.sql || '');
-    if (/'[^']*\{[a-z]/i.test(sql)) errore(`${dove}: un segnaposto è tra apici; gli apici li mette il server, scrivi {parametro} e basta.`);
+    if (segnapostoTraApici(sql)) errore(`${dove}: un segnaposto è tra apici; gli apici li mette il server, scrivi {parametro} e basta.`);
     const usati = new Set([...sql.matchAll(SEGNAPOSTO)].map(m => m[1]));
     for (const u of usati) if (!parametri[u]) errore(`${dove}: il segnaposto {${u}} non è tra i parametri.`);
     for (const p of Object.keys(parametri)) if (!usati.has(p)) errore(`${dove}: il parametro "${p}" non è usato nella SQL.`);
