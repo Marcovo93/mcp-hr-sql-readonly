@@ -67,7 +67,11 @@ repository: `~/.mcp_hr_sql_readonly/query_template.json` (o `MCP_HR_SQL_TEMPLATE
 
 ## Installazione
 
+Serve Node.js 20 o successivo.
+
 ```bash
+git clone https://github.com/Marcovo93/mcp-hr-sql-readonly.git
+cd mcp-hr-sql-readonly
 npm install
 npx playwright install chromium     # solo se il browser di Playwright non è già installato
 mkdir -m 700 -p ~/.mcp_hr_sql_readonly
