@@ -47,7 +47,7 @@ repository: `~/.mcp_hr_sql_readonly/query_template.json` (o `MCP_HR_SQL_TEMPLATE
 
 - Segnaposto `{nome}`, senza apici: li mette il server. `{nome:inizio}` aggiunge `%` per le ricerche per iniziale.
 - Tipi: `azienda` (6 cifre, mai corretta), `dipendente` (fino a 7 cifre, completata con zeri), `codice`, `testo`,
-  `data` (AAAA-MM-GG), `mese` (AAAA-MM). Con `{ "tipo": "codice", "zeri": 2 }` un `3` diventa `03`.
+  `data` (AAAA-MM-GG), `mese` (AAAA-MM), `login` (nome utente esatto, maiuscole comprese). Con `{ "tipo": "codice", "zeri": 2 }` un `3` diventa `03`.
 - Al caricamento ogni query template è controllato (nomi, segnaposto, tipi) e la SELECT deve passare lo stesso controllo di
   sola lettura delle query libere; un query template sbagliato viene segnalato su stderr.
 
