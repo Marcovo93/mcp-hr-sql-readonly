@@ -11,8 +11,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test test/",
-    "start:api": "node src/server_api.js",
-    "banco": "node src/banco.js"
+    "start:api": "node src/server_api.js"
   },
   "engines": {
     "node": ">=20"

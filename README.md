@@ -39,13 +39,6 @@ repository: `~/.mcp_hr_sql_readonly/strumenti.json` (o `MCP_HR_SQL_RICETTE`); es
 - Al caricamento ogni ricetta è controllata (nomi, segnaposto, tipi) e la SELECT deve passare lo stesso controllo di
   sola lettura delle query libere; una ricetta sbagliata viene segnalata su stderr.
 
-## Banco di prova
-
-`npm run banco` fa domande fisse a un modello con API compatibile OpenAI (LM Studio, Ollama...) che usa questo server, e
-conta risposte corrette, passi, errori e tempi. Domande e risposte attese in `~/.mcp_hr_sql_readonly/banco.json` (esempio in
-`config/banco.example.json`), risultati in `~/.mcp_hr_sql_readonly/banco_risultati/`. Opzioni: `--modello=`, `--solo=id1,id2`,
-`--file=`.
-
 ## Sicurezza
 
 - **Sola lettura per costruzione**, nel server e non nel client: passa solo una SELECT singola. Sono rifiutati
