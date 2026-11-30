@@ -13,6 +13,9 @@ funzione che l'applicazione già espone a quell'utente.
 > solo per indicare la compatibilità. Licenza: [PolyForm Internal Use 1.0.0](LICENSE): uso libero per l'attività
 > interna della propria azienda, **non è ammesso distribuirlo né rivenderlo**.
 
+Il motore è aperto e utilizzabile da subito. Per risposte affidabili sulle domande di tutti i giorni servono query
+template verificati sul dominio: disponibili a pagamento o in collaborazione ([contatti](#contatti)).
+
 ## Modelli provati
 
 - **Claude Sonnet 5.5** e successivi: provato e funzionante sui task quotidiani, con gli strumenti generici.
