@@ -8,7 +8,7 @@ con le credenziali e i permessi dell'utente con cui si fa il login. **Serve un u
 sull'ambiente, cioè abilitato alla maschera «Esecuzione SQL»: il server non aggira nessun permesso, usa solo una
 funzione che l'applicazione già espone a quell'utente.
 
-> **Strumento indipendente per consulenti**, compatibile con Zucchetti Infinity HR. Non è un prodotto Zucchetti e non
+> **Strumento indipendente per consulenti**, compatibile solo con Zucchetti Infinity HR. Non è un prodotto Zucchetti e non
 > è affiliato né approvato da Zucchetti S.p.A.; «Zucchetti» e «Infinity» sono marchi dei rispettivi titolari, citati
 > solo per indicare la compatibilità. Licenza: [PolyForm Internal Use 1.0.0](LICENSE): uso libero per l'attività
 > interna della propria azienda, **non è ammesso distribuirlo né rivenderlo**.
