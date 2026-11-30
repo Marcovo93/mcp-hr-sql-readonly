@@ -29,6 +29,16 @@ test('modificatore :inizio per le ricerche per iniziale', () => {
   assert.equal(componiSql(r, { azienda: '123456', cognome: 'ros' }), "SELECT A FROM t WHERE IDCOMPANY = '123456' AND C LIKE 'ROS%'");
 });
 
+test('parametro con zeri: un codice numerico perso dal modello (3 invece di "03") torna alla sua lunghezza', () => {
+  const [r] = validaRicette([R({ parametri: { azienda: 'azienda', codice: { tipo: 'codice', zeri: 2 } },
+    sql: 'SELECT A FROM t WHERE IDCOMPANY = {azienda} AND C = {codice}' })]);
+  assert.equal(componiSql(r, { azienda: '123456', codice: 3 }), "SELECT A FROM t WHERE IDCOMPANY = '123456' AND C = '03'");
+  assert.equal(componiSql(r, { azienda: '123456', codice: '03' }), "SELECT A FROM t WHERE IDCOMPANY = '123456' AND C = '03'");
+  assert.equal(componiSql(r, { azienda: '123456', codice: 'AB' }), "SELECT A FROM t WHERE IDCOMPANY = '123456' AND C = 'AB'");
+  assert.throws(() => componiSql(r, { azienda: '123456', codice: 0.5 }), /codice/);
+  assert.throws(() => validaRicette([R({ parametri: { azienda: { tipo: 'azienda', zeri: 'x' } } })]), /zeri/);
+});
+
 test('data e mese', () => {
   assert.equal(TIPI.data.normalizza('2026-11-30'), '2026-11-30');
   assert.throws(() => TIPI.data.normalizza('30/11/2026'));

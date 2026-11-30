@@ -58,9 +58,13 @@ export function validaRicette(lista) {
     if (visti.has(r.nome)) errore(`${dove}: nome doppio.`);
     visti.add(r.nome);
     if (!r.descrizione) errore(`${dove}: manca la descrizione (è ciò che il modello legge per scegliere lo strumento).`);
-    const parametri = r.parametri || {};
-    for (const [p, tipo] of Object.entries(parametri)) {
-      if (!TIPI[tipo]) errore(`${dove}: parametro "${p}" con tipo sconosciuto "${tipo}" (tipi: ${Object.keys(TIPI).join(', ')}).`);
+    // un parametro è "tipo" oppure { "tipo": ..., "zeri": n } (un valore di sole cifre più corto viene completato a n con zeri)
+    const parametri = {};
+    for (const [p, def] of Object.entries(r.parametri || {})) {
+      const d = typeof def === 'string' ? { tipo: def } : { ...def };
+      if (!TIPI[d.tipo]) errore(`${dove}: parametro "${p}" con tipo sconosciuto "${d.tipo}" (tipi: ${Object.keys(TIPI).join(', ')}).`);
+      if (d.zeri !== undefined && !(Number.isInteger(d.zeri) && d.zeri > 0 && d.zeri <= 20)) errore(`${dove}: "zeri" di "${p}" deve essere un intero da 1 a 20.`);
+      parametri[p] = d;
     }
     const sql = String(r.sql || '');
     if (/'[^']*\{[a-z]/i.test(sql)) errore(`${dove}: un segnaposto è tra apici; gli apici li mette il server, scrivi {parametro} e basta.`);
@@ -82,10 +86,13 @@ export function leggiRicette(file = percorsoRicette()) {
 /** SQL finale: ogni valore normalizzato per tipo e scritto tra apici; `:inizio` aggiunge % per la ricerca per iniziale. */
 export function componiSql(ricetta, valori = {}) {
   const pronti = {};
-  for (const [p, tipo] of Object.entries(ricetta.parametri)) {
+  for (const [p, { tipo, zeri }] of Object.entries(ricetta.parametri)) {
     const v = valori[p];
     if (v === undefined || v === null || String(v).trim() === '') errore(`Manca il parametro "${p}" (${TIPI[tipo].descrizione}).`);
-    pronti[p] = TIPI[tipo].normalizza(String(v).trim());
+    if (typeof v === 'number' && !Number.isInteger(v)) errore(`Parametro "${p}": ${v} non è un ${tipo}; scrivilo come testo tra virgolette, es. "05".`);
+    let s = String(v).trim();
+    if (zeri && /^\d+$/.test(s) && s.length < zeri) s = s.padStart(zeri, '0');
+    pronti[p] = TIPI[tipo].normalizza(s);
   }
   return ricetta.sql.replace(SEGNAPOSTO, (_, p, mod) => letterale(mod === 'inizio' ? `${pronti[p]}%` : pronti[p]));
 }
