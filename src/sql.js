@@ -1,6 +1,7 @@
 // Esecuzione di una query sul servlet SQL di Zucchetti (cost_bexecrunsql / cost_jrunsql) via fetch.
 // Se la sessione manca o è scaduta, un login e un solo nuovo tentativo.
 import { controllaTabelle } from './ambienti.js';
+import { verificaSoloLettura } from './guard.js';
 import { cookieHeader, leggiMcid, salvaMcid, dimenticaMcid, login } from './sessione.js';
 
 export class SessioneScadutaError extends Error {}
@@ -94,8 +95,10 @@ async function tentativo(amb, sql) {
   return leggiTabella(html);
 }
 
-/** Esegue una SELECT già verificata. La verifica di sola lettura la fa chi chiama (server.js). */
+/** Esegue una SELECT. Il controllo di sola lettura si ripete qui per ogni SQL (query libere, ricette, cerca_tabelle,
+ *  descrivi_tabella): nessuna strada arriva al servlet senza passarlo (revisione 30/11/2026). */
 export async function eseguiSelect(amb, sql) {
+  sql = verificaSoloLettura(sql);
   controllaTabelle(sql, amb);
   try {
     return await tentativo(amb, sql);

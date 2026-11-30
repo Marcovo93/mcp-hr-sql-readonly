@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifica, leggiTabella } from '../src/sql.js';
+import { classifica, leggiTabella, eseguiSelect } from '../src/sql.js';
 import { ambiente, controllaTabelle } from '../src/ambienti.js';
 
 test('classifica le risposte del servlet', () => {
@@ -53,4 +53,19 @@ test('controllaTabelle: sul 002 un nome _001 fuori dagli apici ferma la query', 
   assert.equal(controllaTabelle("SELECT * FROM haop_002mes WHERE X = 'haop_001mes'", a), "SELECT * FROM haop_002mes WHERE X = 'haop_001mes'");
   assert.throws(() => controllaTabelle('SELECT * FROM haop_001mes', a), /altro ambiente/);
   assert.equal(controllaTabelle('SELECT * FROM haop_002mes', ambiente('prova', registro)), 'SELECT * FROM haop_002mes');
+});
+
+test('revisione 30/11: nome ambiente valido e solo https', () => {
+  const reg = { default: 'a', ambienti: {
+    a: { url_hr: 'http://esempio.invalid/app' },
+    b: { url_hr: 'https://esempio.invalid/app', url_api: 'http://esempio.invalid/api' },
+    '../x': { url_hr: 'https://esempio.invalid/app' },
+  } };
+  assert.throws(() => ambiente('a', reg), /https/);
+  assert.throws(() => ambiente('b', reg), /url_api.*https/);
+  assert.throws(() => ambiente('../x', reg), /nome non valido/);
+});
+
+test('revisione 30/11: eseguiSelect rifiuta una scrittura prima di partire', async () => {
+  await assert.rejects(() => eseguiSelect(ambiente('prova', registro), 'DELETE FROM t'), /SELECT/);
 });

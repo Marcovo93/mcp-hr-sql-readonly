@@ -50,7 +50,11 @@ conta risposte corrette, passi, errori e tempi. Domande e risposte attese in `~/
 
 - **Sola lettura per costruzione**, nel server e non nel client: passa solo una SELECT singola. Sono rifiutati
   scritture, DDL, `EXEC`, `SELECT … INTO`, più statement, commenti e procedure `sp_`/`xp_`. Il controllo
-  ignora il testo tra apici, quindi `WHERE DS = 'DELETE'` passa.
+  ignora il testo tra apici, quindi `WHERE DS = 'DELETE'` passa. Sono rifiutate anche le funzioni che in una SELECT
+  scrivono o eseguono SQL (es. `query_to_xml`, `dblink`, `nextval` su PostgreSQL) e le stringhe che si possono
+  leggere in due modi (`E'...'`, `$$...$$`). Il controllo vale per ogni SQL inviato, anche quello delle ricette.
+- **Solo https**: `url_hr` e `url_api` devono iniziare con `https://`; i nomi degli ambienti ammettono solo lettere,
+  cifre, `_` e `-`.
 - **Ambienti dati** (`cpazi`, es. `002`): i nomi tabella si scrivono con il codice dell'ambiente
   (`hrdd_002employee00`). Una tabella con un altro codice fuori dagli apici ferma la query: non si traduce.
 - **Niente dati dell'utente nel progetto.** Registro degli ambienti, credenziali e sessioni stanno in

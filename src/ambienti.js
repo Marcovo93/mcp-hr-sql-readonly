@@ -47,8 +47,16 @@ export function ambiente(nome, registro = leggiRegistro()) {
   if (!n || !Object.prototype.hasOwnProperty.call(registro.ambienti, n)) {
     throw new Error(`Ambiente "${n}" non registrato (registrati: ${Object.keys(registro.ambienti).join(', ')}).`);
   }
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(n)) {
+    throw new Error(`Ambiente "${n}": nome non valido (solo lettere, cifre, _ e -; diventa un nome di file e di variabile).`);
+  }
   const a = registro.ambienti[n];
   if (!a.url_hr) throw new Error(`Ambiente "${n}": manca url_hr nel registro.`);
+  for (const campo of ['url_hr', 'url_api']) {
+    if (a[campo] && !/^https:\/\//i.test(a[campo])) {
+      throw new Error(`Ambiente "${n}": ${campo} deve iniziare con https:// (credenziali e sessione non viaggiano in chiaro).`);
+    }
+  }
   const urlHr = a.url_hr.endsWith('/') ? a.url_hr : `${a.url_hr}/`;
   return { nome: n, ...a, url_hr: urlHr, cpazi: a.cpazi || '001' };
 }

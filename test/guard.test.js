@@ -40,6 +40,34 @@ test('nomi colonna che contengono parole vietate come sottostringa passano', () 
   passa('SELECT UPDATED_AT, INSERTDATE, DTCREATE FROM t');
 });
 
+test('revisione 30/11: apostrofo dentro un identificatore tra virgolette o parentesi non nasconde altro', () => {
+  rifiuta('SELECT 1 AS "x\'"; DELETE FROM t WHERE c = \'\'\'\'', /punto e virgola|DELETE/);
+  rifiuta("SELECT 1 AS [x']; DELETE FROM t WHERE c = ''''", /punto e virgola|DELETE/);
+  rifiuta('SELECT "a\'" FROM t; DELETE FROM t WHERE "b\'" = 1', /punto e virgola|DELETE/);
+  passa('SELECT "DELETE" , [INSERT] FROM t');
+  passa('SELECT [col]]x] FROM t WHERE a = \'x\'');
+  rifiuta('SELECT "x FROM t', /chius/);
+  rifiuta('SELECT [x FROM t', /chius/);
+});
+
+test('revisione 30/11: stringhe PostgreSQL ambigue rifiutate', () => {
+  rifiuta("SELECT E'\\'' ; DELETE FROM t", /E'|punto e virgola/);
+  rifiuta("SELECT e'x' FROM t", /E'/);
+  rifiuta('SELECT $$x$$ FROM t', /\$/);
+  rifiuta("SELECT 'a\\' FROM t WHERE b = '; DELETE FROM t'", /barra/i);
+});
+
+test('revisione 30/11: funzioni che scrivono o eseguono SQL rifiutate', () => {
+  for (const f of ['query_to_xml', 'dblink', 'dblink_exec', 'setval', 'nextval', 'set_config', 'pg_terminate_backend',
+    'pg_cancel_backend', 'pg_read_file', 'pg_ls_dir', 'lo_import', 'lo_export', 'pg_sleep', 'pg_advisory_lock', 'pg_reload_conf']) {
+    rifiuta(`SELECT ${f}('x') FROM t`, /Funzione/);
+    rifiuta(`SELECT ${f.toUpperCase()} ('x')`, /Funzione/);
+  }
+  rifiuta('SELECT NEXT VALUE FOR seq', /NEXT VALUE/);
+  passa("SELECT * FROM t WHERE DS = 'setval(1)'");
+  passa('SELECT nextval_col FROM t');
+});
+
 test('senzaStringhe sostituisce il contenuto tra apici', () => {
   assert.equal(senzaStringhe("a = 'x;y' AND b = 'l''a'"), "a = '' AND b = ''");
 });
